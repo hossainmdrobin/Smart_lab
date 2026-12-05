@@ -95,15 +95,10 @@ const PublicationSchema = new Schema<IPublication>(
     doi: {
       type: String,
       trim: true,
-      match: [
-        /^10\.\d{4,9}\/[-._;()/:A-Z0-9]+$/i,
-        "DOI must be a valid DOI string (e.g. 10.1000/example)",
-      ],
     },
     publisherUrl: {
       type: String,
       trim: true,
-      match: [/^https?:\/\/.+/, "Publisher URL must be a valid URL"],
     },
     type: {
       type: String,
