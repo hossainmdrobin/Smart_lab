@@ -34,6 +34,28 @@ function PublicationLink({ pub }: { pub: FeaturedPublication }) {
   return <span className="text-sm text-[#94A3B8]">DOI/publisher link unavailable</span>;
 }
 
+function renderAuthors(authors: FeaturedPublication["authors"]) {
+  return (
+    <span>
+      {authors.map((author, index) => (
+        <span key={index}>
+          {author.person ? (
+            <Link
+              href={`/people/${author.person}`}
+              className="text-[#0E7C7B] hover:underline"
+            >
+              {author.name}
+            </Link>
+          ) : (
+            <span>{author.name}</span>
+          )}
+          {index < authors.length - 1 && <span className="text-[#64748B]">, </span>}
+        </span>
+      ))}
+    </span>
+  );
+}
+
 export default function FeaturedPublicationsSection({
   publications,
 }: {
@@ -72,7 +94,7 @@ export default function FeaturedPublicationsSection({
               {pub.title}
             </h3>
             <p className="mt-3 text-sm leading-relaxed text-[#64748B] line-clamp-3">
-              {pub.authors.join(", ")}
+              {renderAuthors(pub.authors)}
             </p>
 
             <div className="mt-4 text-sm text-[#64748B]">
