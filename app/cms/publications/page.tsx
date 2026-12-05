@@ -8,11 +8,15 @@ import {
   useCreatePublicationMutation,
   useUpdatePublicationMutation,
   useDeletePublicationMutation,
+  type Publication,
+  type Author,
 } from "@/src/lib/services/rtk/publicationsApi";
+import { useGetPeopleQuery } from "@/src/lib/services/rtk/peopleApi";
 import Card from "@/components/ui/Card";
 
 export default function CmsPublicationsPage() {
   const { data: pubs = [], isLoading } = useGetPublicationsQuery();
+  const { data: people = [] } = useGetPeopleQuery();
   const [createPub] = useCreatePublicationMutation();
   const [updatePub] = useUpdatePublicationMutation();
   const [deletePub] = useDeletePublicationMutation();
@@ -20,7 +24,7 @@ export default function CmsPublicationsPage() {
   const [isEditing, setIsEditing] = useState<string | null>(null);
   const [form, setForm] = useState({
     title: "",
-    authorsStr: "",
+    authors: [] as Author[],
     journal: "",
     year: new Date().getFullYear(),
     type: "journal-article",
@@ -32,13 +36,67 @@ export default function CmsPublicationsPage() {
   });
   const [errorMsg, setErrorMsg] = useState("");
 
+  function addAuthor() {
+    setForm((prev) => ({
+      ...prev,
+      authors: [...prev.authors, { person: null, name: "" }],
+    }));
+  }
+
+  function removeAuthor(index: number) {
+    setForm((prev) => ({
+      ...prev,
+      authors: prev.authors.filter((_, i) => i !== index),
+    }));
+  }
+
+  function moveAuthor(index: number, direction: "up" | "down") {
+    setForm((prev) => {
+      const newAuthors = [...prev.authors];
+      const targetIndex = direction === "up" ? index - 1 : index + 1;
+      if (targetIndex < 0 || targetIndex >= newAuthors.length) return prev;
+      [newAuthors[index], newAuthors[targetIndex]] = [newAuthors[targetIndex], newAuthors[index]];
+      return { ...prev, authors: newAuthors };
+    });
+  }
+
+  function updateAuthorName(index: number, name: string) {
+    setForm((prev) => ({
+      ...prev,
+      authors: prev.authors.map((a, i) => (i === index ? { ...a, name } : a)),
+    }));
+  }
+
+  function updateAuthorPerson(index: number, personId: string | null) {
+    setForm((prev) => ({
+      ...prev,
+      authors: prev.authors.map((a, i) =>
+        i === index
+          ? { ...a, person: personId, name: personId ? getPersonName(personId) ?? a.name : a.name }
+          : a,
+      ),
+    }));
+  }
+
+  function getPersonName(personId: string): string | undefined {
+    const person = people.find((p) => String(p._id) === personId);
+    return person?.fullName;
+  }
+
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setErrorMsg("");
     try {
+      if (form.authors.some((a) => !a.name.trim())) {
+        setErrorMsg("All authors must have a name");
+        return;
+      }
       const payload = {
         ...form,
-        authors: form.authorsStr.split(",").map((a) => a.trim()).filter(Boolean),
+        authors: form.authors.map((a) => ({
+          person: a.person,
+          name: a.name.trim(),
+        })),
       };
       if (isEditing) {
         await updatePub({ id: isEditing, data: payload }).unwrap();
@@ -48,7 +106,7 @@ export default function CmsPublicationsPage() {
       }
       setForm({
         title: "",
-        authorsStr: "",
+        authors: [],
         journal: "",
         year: new Date().getFullYear(),
         type: "journal-article",
@@ -64,19 +122,19 @@ export default function CmsPublicationsPage() {
     }
   }
 
-  function handleEdit(pub: Record<string, unknown>) {
-    setIsEditing(pub._id as string);
+  function handleEdit(pub: Publication) {
+    setIsEditing(pub._id);
     setForm({
-      title: (pub.title as string) || "",
-      authorsStr: ((pub.authors as string[]) || []).join(", "),
-      journal: (pub.journal as string) || "",
-      year: (pub.year as number) || new Date().getFullYear(),
-      type: (pub.type as string) || "journal-article",
-      status: (pub.status as string) || "published",
-      doi: (pub.doi as string) || "",
-      publisherUrl: (pub.publisherUrl as string) || "",
-      abstract: (pub.abstract as string) || "",
-      featured: (pub.featured as boolean) || false,
+      title: pub.title || "",
+      authors: pub.authors?.map((a) => ({ person: a.person, name: a.name })) || [],
+      journal: pub.journal || "",
+      year: pub.year || new Date().getFullYear(),
+      type: pub.type || "journal-article",
+      status: pub.status || "published",
+      doi: pub.doi || "",
+      publisherUrl: pub.publisherUrl || "",
+      abstract: pub.abstract || "",
+      featured: pub.featured || false,
     });
   }
 
@@ -110,16 +168,80 @@ export default function CmsPublicationsPage() {
               className="mt-1 block w-full rounded-md border border-gray-300 p-2 text-sm shadow-sm"
             />
           </div>
+
           <div className="sm:col-span-2">
-            <label className="block text-sm font-medium text-gray-700">Authors (comma-separated)</label>
-            <input
-              type="text"
-              required
-              value={form.authorsStr}
-              onChange={(e) => setForm({ ...form, authorsStr: e.target.value })}
-              className="mt-1 block w-full rounded-md border border-gray-300 p-2 text-sm shadow-sm"
-            />
+            <div className="flex items-center justify-between mb-2">
+              <label className="block text-sm font-medium text-gray-700">Authors</label>
+              <button
+                type="button"
+                onClick={addAuthor}
+                className="text-sm text-[#0E7C7B] hover:underline"
+              >
+                + Add Author
+              </button>
+            </div>
+            {form.authors.length === 0 && (
+              <p className="text-sm text-gray-500 italic">No authors added yet. Click &ldquo;Add Author&rdquo; to add one.</p>
+            )}
+            <div className="space-y-3">
+              {form.authors.map((author, index) => (
+                <div key={index} className="flex flex-col sm:flex-row gap-3 items-start p-3 border rounded-lg bg-gray-50">
+                  <div className="flex-1 min-w-0">
+                    <label className="block text-xs font-medium text-gray-600 mb-1">Author Name <span className="text-red-500">*</span></label>
+                    <input
+                      type="text"
+                      required
+                      value={author.name}
+                      onChange={(e) => updateAuthorName(index, e.target.value)}
+                      placeholder="Enter author name"
+                      className="block w-full rounded-md border border-gray-300 p-2 text-sm shadow-sm"
+                    />
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <label className="block text-xs font-medium text-gray-600 mb-1">Link to Team Member (optional)</label>
+                    <select
+                      value={author.person || ""}
+                      onChange={(e) => updateAuthorPerson(index, e.target.value || null)}
+                      className="block w-full rounded-md border border-gray-300 p-2 text-sm shadow-sm"
+                    >
+                      <option value="">— None (external author) —</option>
+                      {people.map((person) => (
+                        <option key={String(person._id)} value={String(person._id)}>
+                          {person.fullName} ({person.role})
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div className="flex flex-col gap-1 sm:justify-end">
+                    <button
+                      type="button"
+                      onClick={() => moveAuthor(index, "up")}
+                      disabled={index === 0}
+                      className="text-xs text-gray-500 hover:text-gray-700 disabled:opacity-50 disabled:cursor-not-allowed"
+                    >
+                      ↑ Up
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => moveAuthor(index, "down")}
+                      disabled={index === form.authors.length - 1}
+                      className="text-xs text-gray-500 hover:text-gray-700 disabled:opacity-50 disabled:cursor-not-allowed"
+                    >
+                      ↓ Down
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => removeAuthor(index)}
+                      className="text-xs text-red-600 hover:underline"
+                    >
+                      Remove
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
           </div>
+
           <div>
             <label className="block text-sm font-medium text-gray-700">Journal / Venue</label>
             <input
@@ -217,7 +339,7 @@ export default function CmsPublicationsPage() {
                   setIsEditing(null);
                   setForm({
                     title: "",
-                    authorsStr: "",
+                    authors: [],
                     journal: "",
                     year: new Date().getFullYear(),
                     type: "journal-article",
@@ -257,16 +379,16 @@ export default function CmsPublicationsPage() {
               </thead>
               <tbody className="divide-y divide-gray-200">
                 {pubs.map((p) => (
-                  <tr key={String(p._id)} className="hover:bg-gray-50">
-                    <td className="p-3 font-medium text-gray-900">{String(p.title)}</td>
-                    <td className="p-3 text-gray-600">{String(p.journal)}</td>
-                    <td className="p-3">{Number(p.year)}</td>
-                    <td className="p-3 capitalize">{String(p.status)}</td>
+                  <tr key={p._id} className="hover:bg-gray-50">
+                    <td className="p-3 font-medium text-gray-900">{p.title}</td>
+                    <td className="p-3 text-gray-600">{p.journal}</td>
+                    <td className="p-3">{p.year}</td>
+                    <td className="p-3 capitalize">{p.status}</td>
                     <td className="p-3 text-right space-x-2">
                       <button onClick={() => handleEdit(p)} className="text-[#0E7C7B] hover:underline font-medium">
                         Edit
                       </button>
-                      <button onClick={() => handleDelete(String(p._id))} className="text-red-600 hover:underline font-medium">
+                      <button onClick={() => handleDelete(p._id)} className="text-red-600 hover:underline font-medium">
                         Delete
                       </button>
                     </td>

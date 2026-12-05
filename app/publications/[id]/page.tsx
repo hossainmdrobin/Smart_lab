@@ -44,6 +44,28 @@ function TypeLabel({ type }: { type: string }) {
   );
 }
 
+function renderAuthors(authors: { person: string | null; name: string }[]) {
+  return (
+    <span>
+      {authors.map((author, index) => (
+        <span key={index}>
+          {author.person ? (
+            <Link
+              href={`/people/${author.person}`}
+              className="text-[#0E7C7B] hover:underline"
+            >
+              {author.name}
+            </Link>
+          ) : (
+            <span>{author.name}</span>
+          )}
+          {index < authors.length - 1 && <span className="text-[#475569]">, </span>}
+        </span>
+      ))}
+    </span>
+  );
+}
+
 export default async function PublicationDetailPage({ params }: PageProps) {
   const { id } = await params;
   const { settings, publication } = await getPublicationDetailData(id);
@@ -80,7 +102,7 @@ export default async function PublicationDetailPage({ params }: PageProps) {
               </h1>
               <div className="mt-4 flex flex-wrap items-center gap-4 text-sm text-[#64748B]">
                 <span className="font-medium text-[#475569]">
-                  {publication.authors.join(", ")}
+                  {renderAuthors(publication.authors)}
                 </span>
                 <span aria-hidden="true">\u2022</span>
                 <span className="italic">

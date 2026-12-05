@@ -16,11 +16,16 @@ export const metadata: Metadata = {
 
 export const dynamic = "force-dynamic";
 
+interface Author {
+  person: Types.ObjectId | null;
+  name: string;
+}
+
 export default async function PublicationsPage() {
   let publications: Array<{
     _id: Types.ObjectId;
     title: string;
-    authors: string[];
+    authors: Author[];
     journal: string;
     year: number;
     volume?: string;
@@ -42,6 +47,10 @@ export default async function PublicationsPage() {
         "title authors journal year volume issue pages doi publisherUrl type abstract"
       )
       .sort({ year: -1, createdAt: -1 })
+      .populate({
+        path: "authors.person",
+        select: "fullName",
+      })
       .lean()
       .exec()) as typeof publications;
   } catch {
@@ -49,6 +58,33 @@ export default async function PublicationsPage() {
   }
 
   const homepageData = await getHomepageData();
+
+  function renderAuthors(authors: Author[]) {
+    const displayAuthors = authors.slice(0, 3);
+    const remaining = authors.length - 3;
+    return (
+      <span>
+        {displayAuthors.map((author, index) => (
+          <span key={index}>
+            {author.person ? (
+              <Link
+                href={`/people/${String(author.person._id)}`}
+                className="text-[#0E7C7B] hover:underline"
+              >
+                {author.name}
+              </Link>
+            ) : (
+              <span>{author.name}</span>
+            )}
+            {index < displayAuthors.length - 1 && <span className="text-[#475569]">, </span>}
+          </span>
+        ))}
+        {remaining > 0 && (
+          <span className="text-[#475569]">, et al.</span>
+        )}
+      </span>
+    );
+  }
 
   return (
     <div className="min-h-full bg-[#F5F8FA] text-[#1E293B]">
@@ -120,7 +156,7 @@ export default async function PublicationsPage() {
                       </h2>
 
                       <p className="text-sm font-medium text-[#475569]">
-                        {pub.authors.join(", ")}
+                        {renderAuthors(pub.authors)}
                       </p>
 
                       <p className="text-sm italic text-[#64748B]">

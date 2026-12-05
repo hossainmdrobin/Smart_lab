@@ -7,7 +7,12 @@ import { handleApiError, sendOk } from "@/src/lib/api/handler";
 
 const publicationSchema = z.object({
   title: z.string().min(1).max(500),
-  authors: z.array(z.string()).min(1),
+  authors: z.array(
+    z.object({
+      person: z.string().optional().nullable(),
+      name: z.string().min(1),
+    }),
+  ).min(1),
   journal: z.string().min(1).max(200),
   year: z.number().int().min(1900),
   volume: z.string().optional(),

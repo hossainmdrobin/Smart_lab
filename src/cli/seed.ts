@@ -66,7 +66,12 @@ const SeedSchema = z.object({
     .array(
       z.object({
         title: z.string().min(1),
-        authors: z.array(z.string()).min(1),
+        authors: z.array(
+          z.object({
+            person: z.string().optional().nullable(),
+            name: z.string().min(1),
+          }),
+        ).min(1),
         journal: z.string().min(1),
         year: z.number().int().min(1900),
         type: z.enum(["journal-article", "review", "preprint", "other"]).transform((v) => v as PublicationType),
@@ -238,7 +243,7 @@ async function upsertPerson(params: {
 async function upsertPublication(params: {
   doc: {
     title: string;
-    authors: string[];
+    authors: { person?: string | null; name: string }[];
     journal: string;
     year: number;
     type: PublicationType;
