@@ -8,6 +8,7 @@ import {
   useCreatePersonMutation,
   useUpdatePersonMutation,
   useDeletePersonMutation,
+  type Person,
 } from "@/src/lib/services/rtk/peopleApi";
 import Card from "@/components/ui/Card";
 import ImageUploadField from "@/components/cms/ImageUploadField";
@@ -69,21 +70,21 @@ export default function CmsPeoplePage() {
     }
   }
 
-  function handleEdit(person: Record<string, unknown>) {
-    setIsEditing(person._id as string);
+  function handleEdit(person: Person) {
+    setIsEditing(person._id);
     const photoObj = person.photo as { _id?: string; url?: string } | undefined;
     setForm({
-      fullName: (person.fullName as string) || "",
-      role: (person.role as string) || "research-associate",
-      status: (person.status as string) || "current",
-      bio: (person.bio as string) || "",
-      education: (person.education as string) || "",
-      email: (person.email as string) || "",
-      orcid: (person.orcid as string) || "",
-      googleScholar: (person.googleScholar as string) || "",
-      github: (person.github as string) || "",
-      personalWebsite: (person.personalWebsite as string) || "",
-      order: (person.order as number) || 0,
+      fullName: person.fullName || "",
+      role: person.role || "research-associate",
+      status: person.status || "current",
+      bio: person.bio || "",
+      education: person.education || "",
+      email: person.email || "",
+      orcid: person.orcid || "",
+      googleScholar: person.googleScholar || "",
+      github: person.github || "",
+      personalWebsite: person.personalWebsite || "",
+      order: person.order || 0,
       photo: photoObj?._id || (typeof person.photo === "string" ? person.photo : ""),
       cv: "",
     });

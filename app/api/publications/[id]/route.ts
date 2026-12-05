@@ -8,7 +8,12 @@ import { ApiError } from "@/src/lib/auth/api-errors";
 
 const updatePublicationSchema = z.object({
   title: z.string().min(1).max(500).optional(),
-  authors: z.array(z.string()).min(1).optional(),
+  authors: z.array(
+    z.object({
+      person: z.string().optional().nullable(),
+      name: z.string().min(1),
+    }),
+  ).min(1).optional(),
   journal: z.string().min(1).max(200).optional(),
   year: z.number().int().min(1900).optional(),
   volume: z.string().optional(),

@@ -8,9 +8,14 @@ export type PublicationType =
 
 export type PublicationStatus = "draft" | "published" | "archived";
 
+export interface Author {
+  person: mongoose.Types.ObjectId | null;
+  name: string;
+}
+
 export interface IPublication extends Document {
   title: string;
-  authors: string[];
+  authors: Author[];
   journal: string;
   year: number;
   volume?: string;
@@ -41,10 +46,24 @@ const PublicationSchema = new Schema<IPublication>(
       maxlength: [500, "Title cannot exceed 500 characters"],
     },
     authors: {
-      type: [String],
+      type: [
+        {
+          person: {
+            type: Schema.Types.ObjectId,
+            ref: "Person",
+            default: null,
+          },
+          name: {
+            type: String,
+            required: [true, "Author name is required"],
+            trim: true,
+            maxlength: [120, "Author name cannot exceed 120 characters"],
+          },
+        },
+      ],
       required: [true, "Authors are required"],
       validate: {
-        validator: (authors: string[]) => authors.length > 0,
+        validator: (authors: Author[]) => authors.length > 0,
         message: "At least one author is required",
       },
     },

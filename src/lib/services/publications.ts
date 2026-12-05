@@ -3,10 +3,15 @@ import { Publication, type IPublication, type PublicationType } from "@/src/mode
 import { Setting, type ISetting } from "@/src/models/Setting";
 import type { Types } from "mongoose";
 
+export interface PublicAuthor {
+  person: string | null;
+  name: string;
+}
+
 export interface PublicPublication {
   id: string;
   title: string;
-  authors: string[];
+  authors: PublicAuthor[];
   journal: string;
   year: number;
   volume?: string;
@@ -178,6 +183,10 @@ export async function getPublicationsDirectoryData(): Promise<PublicationsDirect
         select: "fullName",
       })
       .populate({
+        path: "authors.person",
+        select: "fullName",
+      })
+      .populate({
         path: "relatedProject",
         select: "title",
       })
@@ -196,10 +205,21 @@ export async function getPublicationsDirectoryData(): Promise<PublicationsDirect
   const socialLinks = parseSocialLinks(settingsByKey.get("socialLinks")?.value);
 
   const publications: PublicPublication[] = publicationDocs.map((p) => {
+    const authors: PublicAuthor[] = Array.isArray(p.authors)
+      ? p.authors.map((a) => ({
+          person: a.person && typeof a.person === "object" && "fullName" in a.person
+            ? String((a.person as { _id: Types.ObjectId; fullName: string })._id)
+            : a.person
+              ? String(a.person)
+              : null,
+          name: a.name,
+        }))
+      : [];
+
     return {
       id: String(p._id),
       title: p.title,
-      authors: p.authors,
+      authors,
       journal: p.journal,
       year: p.year,
       volume: safeString(p.volume) ?? undefined,

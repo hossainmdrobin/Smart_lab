@@ -12,10 +12,15 @@ export interface HomepageSettings {
   socialLinks: Array<{ label: string; href: string }>; // validated URLs only
 }
 
+export interface FeaturedAuthor {
+  person: string | null;
+  name: string;
+}
+
 export interface FeaturedPublication {
   id: string;
   title: string;
-  authors: string[];
+  authors: FeaturedAuthor[];
   journal: string;
   year: number;
   doi?: string;
@@ -184,6 +189,10 @@ export async function getHomepageData(): Promise<{
         path: "figure",
         select: "url altText",
       })
+      .populate({
+        path: "authors.person",
+        select: "fullName",
+      })
       .lean()
       .exec()) as unknown as PublicationLean[],
     (await Project.find({
@@ -235,10 +244,21 @@ export async function getHomepageData(): Promise<{
       ? safeUrl(p.publisherUrl) ?? undefined
       : undefined;
 
+    const authors: FeaturedAuthor[] = Array.isArray(p.authors)
+      ? p.authors.map((a) => ({
+          person: a.person && typeof a.person === "object" && "fullName" in a.person
+            ? String((a.person as { _id: Types.ObjectId; fullName: string })._id)
+            : a.person
+              ? String(a.person)
+              : null,
+          name: a.name,
+        }))
+      : [];
+
     return {
       id: String(p._id),
       title: p.title,
-      authors: p.authors,
+      authors,
       journal: p.journal,
       year: p.year,
       doi,
