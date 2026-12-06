@@ -1,5 +1,6 @@
 import { NextRequest } from "next/server";
 import { z } from "zod";
+import { revalidatePath } from "next/cache";
 import { dbConnect } from "@/src/lib/db/connect";
 import { Setting } from "@/src/models/Setting";
 import { requireUser } from "@/src/lib/auth/server";
@@ -40,6 +41,7 @@ export async function POST(req: NextRequest) {
       .lean()
       .exec();
 
+    revalidatePath("/");
     return sendOk(setting);
   } catch (err) {
     return handleApiError(err);

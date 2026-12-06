@@ -1,5 +1,6 @@
 import { NextRequest } from "next/server";
 import { z } from "zod";
+import { revalidatePath } from "next/cache";
 import { dbConnect } from "@/src/lib/db/connect";
 import { Publication } from "@/src/models/Publication";
 import { requireUser } from "@/src/lib/auth/server";
@@ -86,6 +87,8 @@ export async function PUT(
     if (!pub || pub.isDeleted) {
       throw new ApiError({ code: "NOT_FOUND", message: "Publication not found" });
     }
+    revalidatePath("/");
+    revalidatePath(`/publications/${id}`);
     return sendOk(pub);
   } catch (err) {
     return handleApiError(err);
@@ -111,6 +114,8 @@ export async function DELETE(
     if (!pub) {
       throw new ApiError({ code: "NOT_FOUND", message: "Publication not found" });
     }
+    revalidatePath("/");
+    revalidatePath(`/publications/${id}`);
     return sendOk({ success: true });
   } catch (err) {
     return handleApiError(err);
