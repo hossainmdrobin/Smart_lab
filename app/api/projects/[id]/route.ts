@@ -1,5 +1,6 @@
 import { NextRequest } from "next/server";
 import { z } from "zod";
+import { revalidatePath } from "next/cache";
 import { dbConnect } from "@/src/lib/db/connect";
 import { Project } from "@/src/models/Project";
 import { requireUser } from "@/src/lib/auth/server";
@@ -68,6 +69,7 @@ export async function PUT(
     if (!project || project.isDeleted) {
       throw new ApiError({ code: "NOT_FOUND", message: "Project not found" });
     }
+    revalidatePath("/");
     return sendOk(project);
   } catch (err) {
     return handleApiError(err);
@@ -93,6 +95,7 @@ export async function DELETE(
     if (!project) {
       throw new ApiError({ code: "NOT_FOUND", message: "Project not found" });
     }
+    revalidatePath("/");
     return sendOk({ success: true });
   } catch (err) {
     return handleApiError(err);

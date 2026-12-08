@@ -1,5 +1,6 @@
 import { NextRequest } from "next/server";
 import { z } from "zod";
+import { revalidatePath } from "next/cache";
 import { dbConnect } from "@/src/lib/db/connect";
 import { Person } from "@/src/models/Person";
 import { requireUser } from "@/src/lib/auth/server";
@@ -68,6 +69,7 @@ export async function POST(req: NextRequest) {
     };
 
     const person = await Person.create(cleanData);
+    revalidatePath("/");
     return sendOk(person, undefined, 201);
   } catch (err) {
     return handleApiError(err);

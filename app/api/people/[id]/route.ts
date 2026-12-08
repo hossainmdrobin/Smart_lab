@@ -1,5 +1,6 @@
 import { NextRequest } from "next/server";
 import { z } from "zod";
+import { revalidatePath } from "next/cache";
 import { dbConnect } from "@/src/lib/db/connect";
 import { Person } from "@/src/models/Person";
 import { requireUser } from "@/src/lib/auth/server";
@@ -80,6 +81,8 @@ export async function PUT(
     if (!person || person.isDeleted) {
       throw new ApiError({ code: "NOT_FOUND", message: "Person not found" });
     }
+    revalidatePath("/");
+    revalidatePath(`/people/${id}`);
     return sendOk(person);
   } catch (err) {
     return handleApiError(err);
@@ -105,6 +108,8 @@ export async function DELETE(
     if (!person) {
       throw new ApiError({ code: "NOT_FOUND", message: "Person not found" });
     }
+    revalidatePath("/");
+    revalidatePath(`/people/${id}`);
     return sendOk({ success: true });
   } catch (err) {
     return handleApiError(err);
