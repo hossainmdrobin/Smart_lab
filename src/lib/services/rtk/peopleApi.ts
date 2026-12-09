@@ -12,6 +12,7 @@ export interface Person {
   googleScholar?: string;
   github?: string;
   personalWebsite?: string;
+  socialLinks?: Array<{ name: string; link: string }>;
   photo?: string;
   cv?: string;
   selectedPublications?: string[];

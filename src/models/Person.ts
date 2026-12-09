@@ -12,6 +12,7 @@ export interface IPerson extends Document {
   googleScholar?: string;
   github?: string;
   personalWebsite?: string;
+  socialLinks?: Array<{ name: string; link: string }>;
   photo?: mongoose.Types.ObjectId;
   cv?: mongoose.Types.ObjectId;
   selectedPublications: mongoose.Types.ObjectId[];
@@ -88,6 +89,25 @@ const PersonSchema = new Schema<IPerson>(
       type: String,
       trim: true,
       match: [/^https?:\/\/.+/, "Personal website must be a valid URL"],
+    },
+    socialLinks: {
+      type: [
+        {
+          name: {
+            type: String,
+            required: true,
+            trim: true,
+            maxlength: [60, "Social link name cannot exceed 60 characters"],
+          },
+          link: {
+            type: String,
+            required: true,
+            trim: true,
+            match: [/^https?:\/\/.+/, "Social link must be a valid URL"],
+          },
+        },
+      ],
+      default: [],
     },
     photo: {
       type: Schema.Types.ObjectId,

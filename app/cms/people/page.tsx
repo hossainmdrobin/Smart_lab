@@ -31,6 +31,7 @@ export default function CmsPeoplePage() {
     googleScholar: "",
     github: "",
     personalWebsite: "",
+    socialLinks: [] as Array<{ name: string; link: string }>,
     order: 0,
     photo: "",
     cv: "",
@@ -42,11 +43,17 @@ export default function CmsPeoplePage() {
     e.preventDefault();
     setErrorMsg("");
     try {
+      const payload = {
+        ...form,
+        socialLinks: form.socialLinks
+          .filter((link) => link.name.trim() || link.link.trim())
+          .map((link) => ({ name: link.name.trim(), link: link.link.trim() })),
+      };
       if (isEditing) {
-        await updatePerson({ id: isEditing, data: form }).unwrap();
+        await updatePerson({ id: isEditing, data: payload }).unwrap();
         setIsEditing(null);
       } else {
-        await createPerson(form).unwrap();
+        await createPerson(payload).unwrap();
       }
       setForm({
         fullName: "",
@@ -59,6 +66,7 @@ export default function CmsPeoplePage() {
         googleScholar: "",
         github: "",
         personalWebsite: "",
+        socialLinks: [],
         order: 0,
         photo: "",
         cv: "",
@@ -84,11 +92,41 @@ export default function CmsPeoplePage() {
       googleScholar: person.googleScholar || "",
       github: person.github || "",
       personalWebsite: person.personalWebsite || "",
+      socialLinks: Array.isArray(person.socialLinks)
+        ? person.socialLinks.map((link) => ({ name: link.name || "", link: link.link || "" }))
+        : [],
       order: person.order || 0,
       photo: photoObj?._id || (typeof person.photo === "string" ? person.photo : ""),
       cv: "",
     });
     setPhotoUrl(photoObj?.url || null);
+  }
+
+  function handleAddSocialLink() {
+    setForm((prev) => ({
+      ...prev,
+      socialLinks: [...prev.socialLinks, { name: "", link: "" }],
+    }));
+  }
+
+  function handleSocialLinkChange(
+    index: number,
+    field: "name" | "link",
+    value: string,
+  ) {
+    setForm((prev) => ({
+      ...prev,
+      socialLinks: prev.socialLinks.map((link, i) =>
+        i === index ? { ...link, [field]: value } : link,
+      ),
+    }));
+  }
+
+  function handleRemoveSocialLink(index: number) {
+    setForm((prev) => ({
+      ...prev,
+      socialLinks: prev.socialLinks.filter((_, i) => i !== index),
+    }));
   }
 
   async function handleDelete(id: string) {
@@ -186,6 +224,65 @@ export default function CmsPeoplePage() {
             />
           </div>
           <div className="sm:col-span-2">
+            <span className="block text-sm font-medium text-gray-700">Social Links</span>
+            <p className="mt-1 text-xs text-gray-500">
+              Optional custom links. Name up to 60 characters; link must be a valid http(s) URL.
+            </p>
+            <div className="mt-2 flex flex-col gap-2">
+              {form.socialLinks.map((link, index) => (
+                <div key={index} className="flex flex-col gap-2 sm:flex-row sm:items-end">
+                  <div className="sm:w-1/3">
+                    <label
+                      htmlFor={`social-link-name-${index}`}
+                      className="block text-sm font-medium text-gray-700"
+                    >
+                      Name
+                    </label>
+                    <input
+                      id={`social-link-name-${index}`}
+                      type="text"
+                      maxLength={60}
+                      placeholder="e.g. LinkedIn"
+                      value={link.name}
+                      onChange={(e) => handleSocialLinkChange(index, "name", e.target.value)}
+                      className="mt-1 block w-full rounded-md border border-gray-300 p-2 text-sm shadow-sm focus:border-[#0E7C7B] focus:ring-[#0E7C7B]"
+                    />
+                  </div>
+                  <div className="flex-1">
+                    <label
+                      htmlFor={`social-link-url-${index}`}
+                      className="block text-sm font-medium text-gray-700"
+                    >
+                      Link
+                    </label>
+                    <input
+                      id={`social-link-url-${index}`}
+                      type="url"
+                      placeholder="https://example.com/profile"
+                      value={link.link}
+                      onChange={(e) => handleSocialLinkChange(index, "link", e.target.value)}
+                      className="mt-1 block w-full rounded-md border border-gray-300 p-2 text-sm shadow-sm focus:border-[#0E7C7B] focus:ring-[#0E7C7B]"
+                    />
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => handleRemoveSocialLink(index)}
+                    className="rounded-md bg-gray-200 px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-300"
+                  >
+                    Remove
+                  </button>
+                </div>
+              ))}
+            </div>
+            <button
+              type="button"
+              onClick={handleAddSocialLink}
+              className="mt-2 rounded-md bg-gray-200 px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-300"
+            >
+              Add Social Link
+            </button>
+          </div>
+          <div className="sm:col-span-2">
             <ImageUploadField
               label="Profile Photo"
               value={form.photo}
@@ -220,6 +317,7 @@ export default function CmsPeoplePage() {
                     googleScholar: "",
                     github: "",
                     personalWebsite: "",
+                    socialLinks: [],
                     order: 0,
                     photo: "",
                     cv: "",
