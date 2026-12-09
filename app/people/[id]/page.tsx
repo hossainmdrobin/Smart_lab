@@ -160,6 +160,19 @@ export default async function PersonDetailPage({ params }: PageProps) {
                     Personal Website
                   </a>
                 ) : null}
+                {person.socialLinks.length > 0
+                  ? person.socialLinks.map((link, index) => (
+                      <a
+                        key={`${link.name}-${index}`}
+                        href={link.link}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-2 rounded-lg border border-[#E2E8F0] bg-white px-3.5 py-2 text-[#10243A] hover:bg-[#F8FAFC]"
+                      >
+                        {link.name}
+                      </a>
+                    ))
+                  : null}
                 {person.cv?.url ? (
                   <a
                     href={person.cv.url}
