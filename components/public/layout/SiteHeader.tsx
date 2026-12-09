@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
 import { cn } from "@/components/ui/cn";
+import Image from "next/image";
 
 const NAV_ITEMS: Array<{ label: string; href: string; key: string }> = [
   { label: "Home", href: "/", key: "home" },
@@ -80,8 +81,8 @@ export default function SiteHeader() {
             aria-hidden="true"
             className="flex h-10 w-10 items-center justify-center rounded-lg border border-[#E2E8F0] bg-[#F1F5F9]"
           >
-            <span className="text-[10px] font-semibold text-[#64748B]">
-              Logo
+            <span className="">
+              <Image src={`/logo.png`} alt="logo" width={40} height={40} />
             </span>
           </div>
           <div className="leading-tight">
