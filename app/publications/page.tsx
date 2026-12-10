@@ -196,6 +196,13 @@ export default async function PublicationsPage() {
                             <span aria-hidden="true">↗</span>
                           </a>
                         )}
+
+                        <Link
+                          href={`/publications/${String(pub._id)}`}
+                          className="inline-flex items-center gap-1.5 rounded-lg bg-[#0E7C7B] px-3 py-1.5 text-sm font-semibold text-white shadow-sm hover:bg-[#0b6564]"
+                        >
+                          View Details
+                        </Link>
                       </div>
                     </div>
                   </div>

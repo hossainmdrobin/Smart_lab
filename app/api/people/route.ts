@@ -26,6 +26,9 @@ const personSchema = z.object({
   googleScholar: z.string().url().optional().or(z.literal("")),
   github: z.string().url().optional().or(z.literal("")),
   personalWebsite: z.string().url().optional().or(z.literal("")),
+  socialLinks: z
+    .array(z.object({ name: z.string().min(1).max(60), link: z.string().url() }))
+    .optional(),
   photo: z.string().optional().or(z.literal("")),
   cv: z.string().optional().or(z.literal("")),
   selectedPublications: z.array(z.string()).optional(),

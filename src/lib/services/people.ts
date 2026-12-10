@@ -15,6 +15,7 @@ export interface PublicPerson {
   googleScholar?: string;
   github?: string;
   personalWebsite?: string;
+  socialLinks: Array<{ name: string; link: string }>;
   photo?: {
     id: string;
     url: string;
@@ -87,6 +88,29 @@ function parseSocialLinks(
   return links;
 }
 
+function parsePersonSocialLinks(
+  value: unknown,
+): Array<{ name: string; link: string }> {
+  if (!Array.isArray(value)) return [];
+  const links: Array<{ name: string; link: string }> = [];
+  for (const entry of value) {
+    if (!entry || typeof entry !== "object") continue;
+    const obj = entry as Record<string, unknown>;
+    const name = safeString(obj.name);
+    const link = safeUrl(obj.link);
+    if (!name || name.length > 60 || !link) continue;
+    let parsed: URL;
+    try {
+      parsed = new URL(link);
+    } catch {
+      continue;
+    }
+    if (parsed.protocol !== "http:" && parsed.protocol !== "https:") continue;
+    links.push({ name, link });
+  }
+  return links;
+}
+
 export async function getPeopleDirectoryData(): Promise<PeopleDirectoryData> {
   try {
     await dbConnect();
@@ -138,6 +162,7 @@ export async function getPeopleDirectoryData(): Promise<PeopleDirectoryData> {
     | "googleScholar"
     | "github"
     | "personalWebsite"
+    | "socialLinks"
     | "order"
   > & {
     _id: Types.ObjectId;
@@ -158,7 +183,7 @@ export async function getPeopleDirectoryData(): Promise<PeopleDirectoryData> {
       isDeleted: { $ne: true },
     })
       .select(
-        "fullName role status bio education email orcid googleScholar github personalWebsite photo cv researchInterests selectedPublications order",
+        "fullName role status bio education email orcid googleScholar github personalWebsite socialLinks photo cv researchInterests selectedPublications order",
       )
       .sort({ order: 1, fullName: 1 })
       .populate({
@@ -204,6 +229,7 @@ export async function getPeopleDirectoryData(): Promise<PeopleDirectoryData> {
       googleScholar: safeUrl(p.googleScholar) ?? undefined,
       github: safeUrl(p.github) ?? undefined,
       personalWebsite: safeUrl(p.personalWebsite) ?? undefined,
+      socialLinks: parsePersonSocialLinks(p.socialLinks),
       photo: p.photo
         ? {
             id: String(p.photo._id),

@@ -68,6 +68,7 @@ Laboratory member profile.
 | googleScholar | String | No | | URL |
 | github | String | No | | URL |
 | personalWebsite | String | No | | URL |
+| socialLinks | [{ name: String, link: String }] | No | | Custom social/profile links; `name` required, trimmed, max 60 chars; `link` required, trimmed, http(s) URL; default `[]`. Kept alongside individual URL fields for backward compatibility |
 | photo | ObjectId | No | | References Media |
 | cv | ObjectId | No | | References Media, with explicit approval |
 | selectedPublications | [ObjectId] | No | | References Publication |
