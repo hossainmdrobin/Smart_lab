@@ -36,7 +36,7 @@ export default async function Home() {
         </div>
 
         <div id="research">
-          <ResearchAreasSection />
+          <ResearchAreasSection themes={homepageData.researchThemes} />
         </div>
 
         <div id="about">
