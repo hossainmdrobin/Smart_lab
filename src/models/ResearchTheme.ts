@@ -1,4 +1,4 @@
-import mongoose, { Schema, Document, Model } from "mongoose";
+import mongoose, { Schema, Document, Model, Types } from "mongoose";
 
 export interface IResearchTheme extends Document {
   name: string;
@@ -6,6 +6,7 @@ export interface IResearchTheme extends Document {
   description?: string;
   featured?: boolean;
   order?: number;
+  backgroundImage?: Types.ObjectId;
 }
 
 const ResearchThemeSchema = new Schema<IResearchTheme>(
@@ -41,6 +42,10 @@ const ResearchThemeSchema = new Schema<IResearchTheme>(
     order: {
       type: Number,
       default: 0,
+    },
+    backgroundImage: {
+      type: Schema.Types.ObjectId,
+      ref: "Media",
     },
   },
   { timestamps: true },

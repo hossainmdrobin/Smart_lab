@@ -1,5 +1,6 @@
 import { NextRequest } from "next/server";
 import { z } from "zod";
+import mongoose from "mongoose";
 import { dbConnect } from "@/src/lib/db/connect";
 import { ResearchTheme } from "@/src/models/ResearchTheme";
 import { requireUser } from "@/src/lib/auth/server";
@@ -11,6 +12,13 @@ const createThemeSchema = z.object({
   description: z.string().max(500).optional(),
   featured: z.boolean().optional(),
   order: z.number().optional(),
+  backgroundImage: z
+    .string()
+    .refine((value) => mongoose.Types.ObjectId.isValid(value), {
+      message: "Invalid backgroundImage",
+    })
+    .nullable()
+    .optional(),
 });
 
 export async function GET(req: NextRequest) {
@@ -36,7 +44,11 @@ export async function POST(req: NextRequest) {
     const body = await req.json();
     const data = createThemeSchema.parse(body);
 
-    const theme = await ResearchTheme.create(data);
+    const { backgroundImage, ...themeData } = data;
+    const theme = await ResearchTheme.create({
+      ...themeData,
+      ...(backgroundImage ? { backgroundImage } : {}),
+    });
     return sendOk(theme, undefined, 201);
   } catch (err) {
     return handleApiError(err);

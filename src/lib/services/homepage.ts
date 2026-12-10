@@ -2,6 +2,7 @@ import { dbConnect } from "@/src/lib/db/connect";
 import { Publication, type IPublication, type PublicationType } from "@/src/models/Publication";
 import { Project, type IProject } from "@/src/models/Project";
 import { Person, type IPerson } from "@/src/models/Person";
+import { ResearchTheme, type IResearchTheme } from "@/src/models/ResearchTheme";
 import { Setting, type ISetting } from "@/src/models/Setting";
 import type { Types } from "mongoose";
 
@@ -40,6 +41,18 @@ export interface FeaturedProject {
   researchThemeNames: string[];
   status: string;
   image?: {
+    id: string;
+    url: string;
+    altText?: string;
+  } | null;
+}
+
+export interface HomepageResearchTheme {
+  id: string;
+  name: string;
+  slug: string;
+  description?: string;
+  backgroundImage?: {
     id: string;
     url: string;
     altText?: string;
@@ -103,6 +116,7 @@ export async function getHomepageData(): Promise<{
   settings: HomepageSettings;
   featuredPublications: FeaturedPublication[];
   featuredProjects: FeaturedProject[];
+  researchThemes: HomepageResearchTheme[];
   selectedPeople: SelectedPerson[];
 }> {
   try {
@@ -117,6 +131,7 @@ export async function getHomepageData(): Promise<{
       },
       featuredPublications: [],
       featuredProjects: [],
+      researchThemes: [],
       selectedPeople: [],
     };
   }
@@ -151,6 +166,20 @@ export async function getHomepageData(): Promise<{
 
   type ResearchThemeLean = { name: string };
 
+  type ResearchThemeBackgroundImageLean = {
+    _id: Types.ObjectId;
+    url: string;
+    altText?: string;
+  };
+
+  type HomepageResearchThemeLean = Pick<
+    IResearchTheme,
+    "name" | "slug" | "description"
+  > & {
+    _id: Types.ObjectId;
+    backgroundImage?: ResearchThemeBackgroundImageLean | null;
+  };
+
   type ProjectLean = Pick<IProject, "title" | "summary" | "status"> & {
     _id: Types.ObjectId;
     researchTheme: ResearchThemeLean[];
@@ -168,7 +197,8 @@ export async function getHomepageData(): Promise<{
     photo?: PersonPhotoLean | null;
   };
 
-  const [settingsDocs, publications, projects, people] = await Promise.all([
+  const [settingsDocs, publications, projects, researchThemeDocs, people] =
+    await Promise.all([
     (await Setting.find({
       key: { $in: ["contactEmail", "privacyPolicyUrl", "socialLinks"] },
     })
@@ -213,6 +243,15 @@ export async function getHomepageData(): Promise<{
       })
       .lean()
       .exec()) as unknown as ProjectLean[],
+    (await ResearchTheme.find({})
+      .select("name slug description order backgroundImage")
+      .sort({ order: 1, name: 1 })
+      .populate({
+        path: "backgroundImage",
+        select: "url altText",
+      })
+      .lean()
+      .exec()) as unknown as HomepageResearchThemeLean[],
     (await Person.find({
       status: "current",
       isDeleted: { $ne: true },
@@ -295,6 +334,29 @@ export async function getHomepageData(): Promise<{
     };
   });
 
+  const researchThemes: HomepageResearchTheme[] = researchThemeDocs.map(
+    (theme) => {
+      const backgroundImage = theme.backgroundImage ?? null;
+      const backgroundUrl = backgroundImage
+        ? safeUrl(backgroundImage.url)
+        : null;
+      return {
+        id: String(theme._id),
+        name: theme.name,
+        slug: safeString(theme.slug) ?? "",
+        description: safeString(theme.description) ?? undefined,
+        backgroundImage:
+          backgroundImage && backgroundUrl
+            ? {
+                id: String(backgroundImage._id),
+                url: backgroundUrl,
+                altText: backgroundImage.altText ?? undefined,
+              }
+            : null,
+      };
+    },
+  );
+
   const selectedPeople: SelectedPerson[] = people.map((person) => {
     return {
       id: String(person._id),
@@ -320,6 +382,7 @@ export async function getHomepageData(): Promise<{
     },
     featuredPublications,
     featuredProjects,
+    researchThemes,
     selectedPeople,
   };
 }
