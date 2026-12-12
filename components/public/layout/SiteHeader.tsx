@@ -129,7 +129,7 @@ export default function SiteHeader() {
       </div>
 
       {open && (
-        <div className="fixed inset-0 z-50">
+        <div className="fixed inset-x-0 top-0 z-50 h-dvh">
           <button
             type="button"
             className="absolute inset-0 bg-black/40"
