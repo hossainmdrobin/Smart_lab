@@ -2,7 +2,7 @@
 
 /* eslint-disable @next/next/no-img-element */
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 
 import Card from "@/components/ui/Card";
@@ -36,37 +36,33 @@ export default function PeopleSlider({
 }) {
   const [activeIndex, setActiveIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
-  const [slideWidth, setSlideWidth] = useState(100);
+  const [isMobile, setIsMobile] = useState(false);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
-    const updateSlideWidth = () => {
+    const updateMode = () => {
       const width = typeof window !== "undefined" ? window.innerWidth : 1024;
-      setSlideWidth(width < 640 ? 100 : 25);
+      setIsMobile(width < 640);
     };
-    updateSlideWidth();
-    window.addEventListener("resize", updateSlideWidth);
-    return () => window.removeEventListener("resize", updateSlideWidth);
+    updateMode();
+    window.addEventListener("resize", updateMode);
+    return () => window.removeEventListener("resize", updateMode);
   }, []);
 
-  const visibleCount = useMemo(() => {
-    if (slideWidth >= 100) return 1;
-    return 4;
-  }, [slideWidth]);
-
-  const totalSlides = Math.max(1, people.length - visibleCount + 1);
+  const cardsPerSlide = isMobile ? 1 : 4;
+  const totalSlides = Math.ceil(people.length / cardsPerSlide);
 
   const clampedIndex = Math.min(activeIndex, totalSlides - 1);
 
   useEffect(() => {
-    if (isPaused || totalSlides <= 1 || clampedIndex !== activeIndex) return;
+    if (isPaused || totalSlides <= 1) return;
     timerRef.current = setTimeout(() => {
       setActiveIndex((i) => (i + 1) % totalSlides);
     }, interval);
     return () => {
       if (timerRef.current) clearTimeout(timerRef.current);
     };
-  }, [clampedIndex, isPaused, interval, totalSlides, activeIndex]);
+  }, [clampedIndex, isPaused, interval, totalSlides]);
 
   const goTo = useCallback(
     (index: number) => {
@@ -82,14 +78,6 @@ export default function PeopleSlider({
   const prev = useCallback(() => {
     setActiveIndex((i) => (i - 1 + totalSlides) % totalSlides);
   }, [totalSlides]);
-
-  const visiblePeople = useMemo(() => {
-    const result: SliderPerson[] = [];
-    for (let i = 0; i < visibleCount; i++) {
-      result.push(people[(clampedIndex + i) % people.length]);
-    }
-    return result;
-  }, [clampedIndex, people, visibleCount]);
 
   if (!people || people.length === 0) return null;
 
@@ -124,12 +112,12 @@ export default function PeopleSlider({
       >
         <div
           className="flex gap-6 transition-transform duration-500 ease-in-out"
-          style={{ transform: `translateX(-${clampedIndex * slideWidth}%)` }}
+          style={{ transform: `translateX(-${clampedIndex * 100}%)` }}
         >
-          {visiblePeople.map((p) => (
+          {people.map((p) => (
             <div
               key={p.id}
-              className="shrink-0 min-w-full sm:min-w-[calc(25%-1.5rem)]"
+              className="shrink-0 w-full sm:w-[calc(25%-1.125rem)]"
             >
               <Card className="p-5 h-full">
                 <div className="flex items-center gap-4">
@@ -182,7 +170,7 @@ export default function PeopleSlider({
               onClick={prev}
               disabled={totalSlides <= 1}
               aria-label="Previous team member"
-              className="absolute left-0 top-1/2 -translate-y-1/2 z-20 flex items-center justify-center h-12 w-12 rounded-full border border-[#E2E8F0] bg-white/90 hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#55C6D8] transition-colors disabled:opacity-50 disabled:pointer-events-none"
+              className="absolute left-0 top-1/2 -translate-y-1/2 z-20 flex items-center justify-center h-12 w-12 rounded-full border border-[#E2E8F0] bg-white/90 hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#55C6D8] transition-colors disabled:opacity-50 disabled:pointer-events-none shadow-sm"
             >
               <span className="text-[#10243A] font-bold text-lg">&#8249;</span>
             </button>
@@ -191,7 +179,7 @@ export default function PeopleSlider({
               onClick={next}
               disabled={totalSlides <= 1}
               aria-label="Next team member"
-              className="absolute right-0 top-1/2 -translate-y-1/2 z-20 flex items-center justify-center h-12 w-12 rounded-full border border-[#E2E8F0] bg-white/90 hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#55C6D8] transition-colors disabled:opacity-50 disabled:pointer-events-none"
+              className="absolute right-0 top-1/2 -translate-y-1/2 z-20 flex items-center justify-center h-12 w-12 rounded-full border border-[#E2E8F0] bg-white/90 hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#55C6D8] transition-colors disabled:opacity-50 disabled:pointer-events-none shadow-sm"
             >
               <span className="text-[#10243A] font-bold text-lg">&#8250;</span>
             </button>
