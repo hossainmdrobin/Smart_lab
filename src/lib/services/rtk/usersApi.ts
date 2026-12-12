@@ -1,8 +1,9 @@
-import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
+import { createApi } from "@reduxjs/toolkit/query/react";
+import { authBaseQuery } from "@/src/lib/auth/baseQuery";
 
 export const usersApi = createApi({
   reducerPath: "usersApi",
-  baseQuery: fetchBaseQuery({ baseUrl: "/api" }),
+  baseQuery: authBaseQuery,
   tagTypes: ["Users"],
   endpoints: (builder) => ({
     getUsers: builder.query<Array<Record<string, unknown>>, void>({

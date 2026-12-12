@@ -1,4 +1,5 @@
-import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
+import { createApi } from "@reduxjs/toolkit/query/react";
+import { authBaseQuery } from "@/src/lib/auth/baseQuery";
 
 export interface Author {
   person: string | null;
@@ -33,7 +34,7 @@ export interface Publication {
 
 export const publicationsApi = createApi({
   reducerPath: "publicationsApi",
-  baseQuery: fetchBaseQuery({ baseUrl: "/api" }),
+  baseQuery: authBaseQuery,
   tagTypes: ["Publications"],
   endpoints: (builder) => ({
     getPublications: builder.query<Publication[], void>({
