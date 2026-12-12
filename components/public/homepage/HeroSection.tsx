@@ -22,7 +22,7 @@ export default function HeroSection() {
       {/* Dark overlay for contrast and readability */}
       <div className="absolute inset-0 bg-[#0B192C]/85 backdrop-blur-[1px]" />
 
-      <div className="relative mx-auto w-full max-w-6xl px-4 pt-16 pb-20 sm:px-6 sm:pt-20 sm:pb-24">
+      <div className="relative mx-auto w-full max-w-6xl px-4 pt-12 pb-12 sm:px-6">
         <div className="grid items-center gap-12 lg:grid-cols-2 lg:gap-16">
           <div>
             <div className="inline-flex items-center gap-2 rounded-full border border-teal-500/30 bg-slate-900/80 px-4 py-1.5 shadow-sm backdrop-blur">
@@ -35,11 +35,11 @@ export default function HeroSection() {
               </span>
             </div>
 
-            <h1 className="mt-5 text-4xl font-extrabold leading-tight tracking-tight text-white sm:text-5xl lg:text-6xl">
+            <h1 className="mt-5 text-2xl font-extrabold leading-tight tracking-tight text-white sm:text-5xl lg:text-4xl">
               Advancing Drug Discovery Through Computation
             </h1>
 
-            <p className="mt-5 text-base leading-relaxed text-slate-300 sm:text-lg">
+            <p className="mt-5 text-base leading-relaxed text-slate-300">
               The Laboratory of Algorithmic Life Sciences is a computational
               research laboratory based in Dhaka, Bangladesh. Our work brings
               together computational drug design, density functional theory,

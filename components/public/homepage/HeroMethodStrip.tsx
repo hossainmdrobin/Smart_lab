@@ -29,7 +29,7 @@ const METHODS = [
 
 export default function HeroMethodStrip() {
   return (
-    <div className="mt-10 border-t border-slate-700/80 pt-6">
+    <div className="mt-4 border-t border-slate-700/80 pt-6">
       <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">
         Core Research Domains
       </p>
