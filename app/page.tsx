@@ -62,11 +62,11 @@ export default async function Home() {
           </div>
         ) : null}
 
-        {homepageData.selectedPeople.length > 0 ? (
+        {/* {homepageData.selectedPeople.length > 0 ? (
           <div id="people">
             <PeopleSection people={homepageData.selectedPeople} />
           </div>
-        ) : null}
+        ) : null} */}
 
         {homepageData.allPeople.length > 0 ? (
           <div id="people-slider">
