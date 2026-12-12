@@ -9,6 +9,7 @@ import ResearchApproachSection from "@/components/public/homepage/ResearchApproa
 import FeaturedPublicationsSection from "@/components/public/homepage/FeaturedPublicationsSection";
 import ProjectsSection from "@/components/public/homepage/ProjectsSection";
 import PeopleSection from "@/components/public/homepage/PeopleSection";
+import PeopleSlider from "@/components/public/homepage/PeopleSlider";
 import CollaborationSection from "@/components/public/homepage/CollaborationSection";
 
 export const metadata: Metadata = {
@@ -61,9 +62,15 @@ export default async function Home() {
           </div>
         ) : null}
 
-        {homepageData.selectedPeople.length > 0 ? (
+        {/* {homepageData.selectedPeople.length > 0 ? (
           <div id="people">
             <PeopleSection people={homepageData.selectedPeople} />
+          </div>
+        ) : null} */}
+
+        {homepageData.allPeople.length > 0 ? (
+          <div id="people-slider">
+            <PeopleSlider people={homepageData.allPeople} />
           </div>
         ) : null}
 
