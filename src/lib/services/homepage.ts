@@ -13,6 +13,18 @@ export interface HomepageSettings {
   socialLinks: Array<{ label: string; href: string }>; // validated URLs only
 }
 
+export interface AllPerson {
+  id: string;
+  fullName: string;
+  role: string;
+  status: string;
+  photo?: {
+    id: string;
+    url: string;
+    altText?: string;
+  } | null;
+}
+
 export interface FeaturedAuthor {
   person: string | null;
   name: string;
@@ -118,6 +130,7 @@ export async function getHomepageData(): Promise<{
   featuredProjects: FeaturedProject[];
   researchThemes: HomepageResearchTheme[];
   selectedPeople: SelectedPerson[];
+  allPeople: AllPerson[];
 }> {
   try {
     await dbConnect();
@@ -133,6 +146,7 @@ export async function getHomepageData(): Promise<{
       featuredProjects: [],
       researchThemes: [],
       selectedPeople: [],
+      allPeople: [],
     };
   }
 
@@ -258,7 +272,6 @@ export async function getHomepageData(): Promise<{
     })
       .select("fullName role status photo")
       .sort({ order: 1 })
-      .limit(4)
       .populate({
         path: "photo",
         select: "url altText",
@@ -373,6 +386,22 @@ export async function getHomepageData(): Promise<{
     };
   });
 
+  const allPeople: AllPerson[] = people.map((person) => {
+    return {
+      id: String(person._id),
+      fullName: person.fullName,
+      role: person.role,
+      status: person.status,
+      photo: person.photo
+        ? {
+            id: String(person.photo._id),
+            url: person.photo.url,
+            altText: person.photo.altText ?? undefined,
+          }
+        : null,
+    };
+  });
+
   return {
     settings: {
       contactEmail,
@@ -384,5 +413,6 @@ export async function getHomepageData(): Promise<{
     featuredProjects,
     researchThemes,
     selectedPeople,
+    allPeople,
   };
 }
