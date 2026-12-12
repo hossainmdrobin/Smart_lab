@@ -1,4 +1,5 @@
-import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
+import { createApi } from "@reduxjs/toolkit/query/react";
+import { authBaseQuery } from "@/src/lib/auth/baseQuery";
 
 export interface ContactInquiryPayload {
   name: string;
@@ -15,7 +16,7 @@ export interface ContactInquiryResponse {
 
 export const contactApi = createApi({
   reducerPath: "contactApi",
-  baseQuery: fetchBaseQuery({ baseUrl: "/api" }),
+  baseQuery: authBaseQuery,
   tagTypes: ["Contact"],
   endpoints: (builder) => ({
     getContactInquiries: builder.query<Array<Record<string, unknown>>, void>({
