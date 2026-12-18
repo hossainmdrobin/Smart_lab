@@ -25,6 +25,7 @@ export default function CmsPeoplePage() {
     role: "research-associate",
     status: "current",
     bio: "",
+    focusArea: "",
     education: "",
     email: "",
     orcid: "",
@@ -55,22 +56,23 @@ export default function CmsPeoplePage() {
       } else {
         await createPerson(payload).unwrap();
       }
-      setForm({
-        fullName: "",
-        role: "research-associate",
-        status: "current",
-        bio: "",
-        education: "",
-        email: "",
-        orcid: "",
-        googleScholar: "",
-        github: "",
-        personalWebsite: "",
-        socialLinks: [],
-        order: 0,
-        photo: "",
-        cv: "",
-      });
+                  setForm({
+                    fullName: "",
+                    role: "research-associate",
+                    status: "current",
+                    bio: "",
+                    focusArea: "",
+                    education: "",
+                    email: "",
+                    orcid: "",
+                    googleScholar: "",
+                    github: "",
+                    personalWebsite: "",
+                    socialLinks: [],
+                    order: 0,
+                    photo: "",
+                    cv: "",
+                  });
       setPhotoUrl(null);
     } catch (err: unknown) {
       const errMsg = (err as { data?: { error?: { message?: string } } })?.data?.error?.message || "Failed to save person";
@@ -86,6 +88,7 @@ export default function CmsPeoplePage() {
       role: person.role || "research-associate",
       status: person.status || "current",
       bio: person.bio || "",
+      focusArea: person.focusArea || "",
       education: person.education || "",
       email: person.email || "",
       orcid: person.orcid || "",
@@ -173,6 +176,7 @@ export default function CmsPeoplePage() {
               <option value="research-assistant">Research Assistant</option>
               <option value="student-trainee">Student / Trainee</option>
               <option value="collaborator">Collaborator</option>
+              <option value="coordinator">Coordinator</option>
               <option value="alumni">Alumni</option>
             </select>
           </div>
@@ -211,6 +215,15 @@ export default function CmsPeoplePage() {
               type="text"
               value={form.education}
               onChange={(e) => setForm({ ...form, education: e.target.value })}
+              className="mt-1 block w-full rounded-md border border-gray-300 p-2 text-sm shadow-sm focus:border-[#0E7C7B] focus:ring-[#0E7C7B]"
+            />
+          </div>
+          <div>
+            <label className="block text-sm font-medium text-gray-700">Focus Area (Optional)</label>
+            <input
+              type="text"
+              value={form.focusArea}
+              onChange={(e) => setForm({ ...form, focusArea: e.target.value })}
               className="mt-1 block w-full rounded-md border border-gray-300 p-2 text-sm shadow-sm focus:border-[#0E7C7B] focus:ring-[#0E7C7B]"
             />
           </div>
@@ -311,6 +324,7 @@ export default function CmsPeoplePage() {
                     role: "research-associate",
                     status: "current",
                     bio: "",
+                    focusArea: "",
                     education: "",
                     email: "",
                     orcid: "",
