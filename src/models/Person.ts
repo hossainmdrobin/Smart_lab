@@ -5,6 +5,7 @@ export interface IPerson extends Document {
   role: string;
   status: string;
   bio?: string;
+  focusArea?: string;
   researchInterests: mongoose.Types.ObjectId[];
   education?: string;
   email?: string;
@@ -38,6 +39,7 @@ const PersonSchema = new Schema<IPerson>(
         "research-assistant",
         "student-trainee",
         "collaborator",
+        "coordinator",
         "alumni",
       ],
       index: true,
@@ -59,6 +61,11 @@ const PersonSchema = new Schema<IPerson>(
         ref: "ResearchTheme",
       },
     ],
+    focusArea: {
+      type: String,
+      trim: true,
+      maxlength: [300, "Focus Area cannot exceed 300 characters"],
+    },
     education: {
       type: String,
       trim: true,

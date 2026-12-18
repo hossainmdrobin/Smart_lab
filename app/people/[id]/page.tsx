@@ -36,6 +36,7 @@ function RoleLabel({ role }: { role: string }) {
     "research-assistant": "Research Assistant",
     "student-trainee": "Student & Trainee",
     "collaborator": "Collaborator",
+    "coordinator": "Coordinator",
     "alumni": "Alumni",
   };
   const text = displayMap[role] || role.split("-").map((w) => w.slice(0, 1).toUpperCase() + w.slice(1)).join(" ");
@@ -108,6 +109,12 @@ export default async function PersonDetailPage({ params }: PageProps) {
               {person.education ? (
                 <p className="mt-3 text-base text-[#475569] font-medium">
                   {person.education}
+                </p>
+              ) : null}
+
+              {person.focusArea ? (
+                <p className="mt-3 text-base text-[#475569] font-medium">
+                  {person.focusArea}
                 </p>
               ) : null}
 

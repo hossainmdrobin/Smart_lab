@@ -15,6 +15,7 @@ const personSchema = z.object({
     "research-assistant",
     "student-trainee",
     "collaborator",
+    "coordinator",
     "alumni",
   ]),
   status: z.enum(["current", "alumni"]),
@@ -32,6 +33,7 @@ const personSchema = z.object({
   photo: z.string().optional().or(z.literal("")),
   cv: z.string().optional().or(z.literal("")),
   selectedPublications: z.array(z.string()).optional(),
+  focusArea: z.string().max(300).optional(),
   order: z.number().optional(),
 });
 

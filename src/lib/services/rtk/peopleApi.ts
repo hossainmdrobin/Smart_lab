@@ -7,6 +7,7 @@ export interface Person {
   role: string;
   status: string;
   bio?: string;
+  focusArea?: string;
   education?: string;
   email?: string;
   orcid?: string;

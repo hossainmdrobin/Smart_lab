@@ -206,7 +206,7 @@ export default async function PeoplePage() {
             {researchAssociates.length > 0 ? (
               <section>
                 <h2 className="text-2xl font-bold text-[#10243A] tracking-tight mb-6">
-                  Research Associates & Postdoctoral Fellows
+                  Research Associates 
                 </h2>
                 <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
                   {researchAssociates.map((person) => (
