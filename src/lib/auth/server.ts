@@ -1,4 +1,5 @@
 import { cookies } from "next/headers";
+import { notFound, redirect } from "next/navigation";
 
 import { dbConnect } from "@/src/lib/db/connect";
 import { verifyAccessToken } from "@/src/lib/auth/jwt";
@@ -7,12 +8,14 @@ import { SESSION_COOKIE_NAME } from "@/src/lib/auth/cookies";
 import { User } from "@/src/models/User";
 import type { UserRole } from "@/src/models/User";
 
-export async function getUserFromSessionJwt(): Promise<{
+export type AuthenticatedUser = {
   id: string;
   email: string;
   name: string;
   role: UserRole;
-} | null> {
+};
+
+export async function getUserFromSessionJwt(): Promise<AuthenticatedUser | null> {
   const cookieStore = await cookies();
   const sessionJwt = cookieStore.get(SESSION_COOKIE_NAME)?.value;
   if (!sessionJwt) return null;
@@ -42,12 +45,7 @@ export async function getUserFromSessionJwt(): Promise<{
 
 export async function requireUser(params?: {
   allowedRoles?: UserRole[];
-}): Promise<{
-  id: string;
-  email: string;
-  name: string;
-  role: UserRole;
-}> {
+}): Promise<AuthenticatedUser> {
   const user = await getUserFromSessionJwt();
   if (!user) {
     throw new ApiError({ code: "UNAUTHORIZED", message: "Unauthorized" });
@@ -55,6 +53,22 @@ export async function requireUser(params?: {
 
   if (params?.allowedRoles && !params.allowedRoles.includes(user.role)) {
     throw new ApiError({ code: "FORBIDDEN", message: "Forbidden" });
+  }
+
+  return user;
+}
+
+export async function requireUserPage(params?: {
+  allowedRoles?: UserRole[];
+}): Promise<AuthenticatedUser> {
+  const user = await getUserFromSessionJwt();
+
+  if (!user) {
+    redirect("/cms/login");
+  }
+
+  if (params?.allowedRoles && !params.allowedRoles.includes(user.role)) {
+    notFound();
   }
 
   return user;

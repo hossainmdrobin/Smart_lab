@@ -2,16 +2,25 @@ import { Suspense } from "react";
 
 export const dynamic = "force-dynamic";
 
-import { requireUser } from "@/src/lib/auth/server";
+import { requireUserPage, type AuthenticatedUser } from "@/src/lib/auth/server";
 import { dbConnect } from "@/src/lib/db/connect";
 import { ContactInquiry } from "@/src/models/ContactInquiry";
 
 import Button from "@/components/ui/Button";
 import Card from "@/components/ui/Card";
 
-async function CmsDashboardInner() {
-  const user = await requireUser({ allowedRoles: ["admin", "editor"] });
+function DashboardSkeleton() {
+  return (
+    <div className="flex flex-col gap-6">
+      <div>
+        <h1 className="text-2xl font-bold text-[#10243A]">Dashboard</h1>
+        <p className="mt-2 text-sm text-[#64748B]">Loading...</p>
+      </div>
+    </div>
+  );
+}
 
+async function CmsDashboardInner({ user }: { user: AuthenticatedUser }) {
   await dbConnect();
   const unreadCount = await ContactInquiry.countDocuments({ isRead: false });
   const totalCount = await ContactInquiry.countDocuments();
@@ -106,18 +115,11 @@ async function CmsDashboardInner() {
 }
 
 export default async function CmsDashboardPage() {
+  const user = await requireUserPage({ allowedRoles: ["admin", "editor"] });
+
   return (
-    <Suspense
-      fallback={
-        <div className="flex flex-col gap-6">
-          <div>
-            <h1 className="text-2xl font-bold text-[#10243A]">Dashboard</h1>
-            <p className="mt-2 text-sm text-[#64748B]">Loading...</p>
-          </div>
-        </div>
-      }
-    >
-      <CmsDashboardInner />
+    <Suspense fallback={<DashboardSkeleton />}>
+      <CmsDashboardInner user={user} />
     </Suspense>
   );
 }
