@@ -9,6 +9,7 @@ export interface PublicPerson {
   role: string;
   status: string;
   bio?: string;
+  focusArea?: string;
   education?: string;
   email?: string;
   orcid?: string;
@@ -156,6 +157,7 @@ export async function getPeopleDirectoryData(): Promise<PeopleDirectoryData> {
     | "role"
     | "status"
     | "bio"
+    | "focusArea"
     | "education"
     | "email"
     | "orcid"
@@ -183,7 +185,7 @@ export async function getPeopleDirectoryData(): Promise<PeopleDirectoryData> {
       isDeleted: { $ne: true },
     })
       .select(
-        "fullName role status bio education email orcid googleScholar github personalWebsite socialLinks photo cv researchInterests selectedPublications order",
+        "fullName role status bio focusArea education email orcid googleScholar github personalWebsite socialLinks photo cv researchInterests selectedPublications order",
       )
       .sort({ order: 1, fullName: 1 })
       .populate({
@@ -223,6 +225,7 @@ export async function getPeopleDirectoryData(): Promise<PeopleDirectoryData> {
       role: p.role,
       status: p.status,
       bio: safeString(p.bio) ?? undefined,
+      focusArea: safeString(p.focusArea) ?? undefined,
       education: safeString(p.education) ?? undefined,
       email: safeString(p.email) ?? undefined,
       orcid: safeString(p.orcid) ?? undefined,
