@@ -11,6 +11,7 @@ const NAV_ITEMS: Array<{ label: string; href: string; key: string }> = [
   { label: "Home", href: "/", key: "home" },
   { label: "About", href: "/about", key: "about" },
   { label: "Research", href: "/research", key: "research" },
+  { label: "Services", href: "/services", key: "services" },
   { label: "People", href: "/people", key: "people" },
   { label: "Publications", href: "/publications", key: "publications" },
   { label: "Contact", href: "/contact", key: "contact" },

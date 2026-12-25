@@ -2,6 +2,7 @@ import { configureStore } from "@reduxjs/toolkit";
 import { peopleApi } from "@/src/lib/services/rtk/peopleApi";
 import { publicationsApi } from "@/src/lib/services/rtk/publicationsApi";
 import { projectsApi } from "@/src/lib/services/rtk/projectsApi";
+import { servicesApi } from "@/src/lib/services/rtk/servicesApi";
 import { researchThemesApi } from "@/src/lib/services/rtk/researchThemesApi";
 import { opportunitiesApi } from "@/src/lib/services/rtk/opportunitiesApi";
 import { newsApi } from "@/src/lib/services/rtk/newsApi";
@@ -17,6 +18,7 @@ export const store = configureStore({
     [peopleApi.reducerPath]: peopleApi.reducer,
     [publicationsApi.reducerPath]: publicationsApi.reducer,
     [projectsApi.reducerPath]: projectsApi.reducer,
+    [servicesApi.reducerPath]: servicesApi.reducer,
     [researchThemesApi.reducerPath]: researchThemesApi.reducer,
     [opportunitiesApi.reducerPath]: opportunitiesApi.reducer,
     [newsApi.reducerPath]: newsApi.reducer,
@@ -30,6 +32,7 @@ export const store = configureStore({
       peopleApi.middleware,
       publicationsApi.middleware,
       projectsApi.middleware,
+      servicesApi.middleware,
       researchThemesApi.middleware,
       opportunitiesApi.middleware,
       newsApi.middleware,

@@ -257,6 +257,67 @@ All API routes are under `/api/`.
 }
 ```
 
+## Services API
+
+| Method | Endpoint | Description | Auth | Role |
+|--------|----------|-------------|------|------|
+| GET | `/api/services` | List services (public: published only; CMS: `scope=admin` all non-deleted) | No (public) / Yes (CMS) | — / admin, editor |
+| GET | `/api/services/[slug]` | Get service detail by slug | No | — |
+| POST | `/api/services` | Create service | Yes | admin, editor |
+| PUT | `/api/services/[id]` | Update service | Yes | admin, editor |
+| DELETE | `/api/services/[id]` | Soft delete service | Yes | admin, editor |
+
+### List query parameters
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| type | string | Filter by service type (case-insensitive exact match) |
+| keyword | string | Filter by keyword (case-insensitive, matches any keyword) |
+| q | string | Search title, description, overview, and key features (escaped, max 100 chars) |
+| scope | string | `admin` returns all non-deleted services including drafts; requires authentication |
+
+### Create/update service request
+
+```json
+{
+  "title": "string (required, 1-200 chars)",
+  "description": "string (required, 1-500 chars)",
+  "overview": "string (required, 1-5000 chars)",
+  "keywords": ["string (required, 1-20 items, each 1-60 chars)"],
+  "type": "string (required, 1-120 chars, free text)",
+  "image": "string (optional, ObjectId referencing Media)",
+  "keyFeatures": ["string (required, 1-30 items, each 1-300 chars)"],
+  "demoResult": "string (required, 1-20000 chars, plain text)",
+  "frequentlyAskedQuestions": [{"question": "string (1-300 chars)", "answer": "string (1-4000 chars)"}] (optional, max 20),
+  "slug": "string (required, unique, URL-friendly)",
+  "status": "draft | published | archived (optional, default draft)"
+}
+```
+
+### Response (service)
+
+```json
+{
+  "data": {
+    "id": "ObjectId",
+    "slug": "string",
+    "title": "string",
+    "description": "string",
+    "overview": "string",
+    "keywords": ["string"],
+    "type": "string",
+    "image": { "id": "ObjectId", "url": "string", "altText": "string | null" } | null,
+    "keyFeatures": ["string"],
+    "demoResult": "string",
+    "frequentlyAskedQuestions": [{"question": "string", "answer": "string"}],
+    "status": "string",
+    "isDeleted": "boolean",
+    "createdAt": "ISO string",
+    "updatedAt": "ISO string"
+  }
+}
+```
+
 ## Research Themes API
 
 | Method | Endpoint | Description | Auth | Role |
@@ -418,12 +479,13 @@ API slices organized by feature under `services/rtk/`:
 - `peopleApi` — endpoints: `getPeople`, `getPerson`, `createPerson`, `updatePerson`, `deletePerson`
 - `publicationsApi` — endpoints: `getPublications`, `getPublication`, `createPublication`, `updatePublication`, `deletePublication`
 - `projectsApi` — endpoints: `getProjects`, `getProject`, `createProject`, `updateProject`, `deleteProject`
+- `servicesApi` — endpoints: `getServices`, `getService`, `createService`, `updateService`, `deleteService`
 - `researchThemesApi` — endpoints: `getResearchThemes`, `getResearchTheme`, `createResearchTheme`, `updateResearchTheme`, `deleteResearchTheme`
 - `opportunitiesApi` — endpoints: `getOpportunities`, `getOpportunity`, `createOpportunity`, `updateOpportunity`, `deleteOpportunity`
 - `contactApi` — endpoint: `submitContact`
 - `settingsApi` — endpoints: `getSettings`, `updateSetting`
 - `authApi` — endpoints: `login`, `logout`, `refresh`, `getSession`
 
-Tag types for cache invalidation: `People`, `Publications`, `Projects`, `ResearchThemes`, `Opportunities`, `Settings`.
+Tag types for cache invalidation: `People`, `Publications`, `Projects`, `Services`, `ResearchThemes`, `Opportunities`, `Settings`.
 
 Loading, success, and error states handled via RTK Query hooks (`isLoading`, `isError`, `data`, `error`).

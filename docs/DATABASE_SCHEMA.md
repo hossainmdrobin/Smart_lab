@@ -155,6 +155,38 @@ Relationships:
 - Project ↔ Publication: many-to-many
 - Project ↔ ResearchTheme: many-to-many
 
+### Service
+
+Computational service offering (standalone; no relationships to ResearchTheme, Person, Project, or Publication).
+
+| Field | Type | Required | Index | Notes |
+|-------|------|----------|-------|-------|
+| title | String | Yes | | 1–200 chars, trimmed |
+| description | String | Yes | | 1–500 chars, trimmed; short summary |
+| overview | String | Yes | | 1–5000 chars, trimmed; longer explanation |
+| keywords | [String] | Yes | multikey (status, keywords) | 1–20 items; each 1–60 chars; trimmed; case-insensitively deduplicated |
+| type | String | Yes | | 1–120 chars, trimmed; free text |
+| image | ObjectId | No | | References Media |
+| keyFeatures | [String] | Yes | | 1–30 items; each 1–300 chars; trimmed |
+| demoResult | String | Yes | | 1–20000 chars, trimmed; plain text |
+| frequentlyAskedQuestions | [{ question, answer }] | No | | Max 20; question 1–300, answer 1–4000; trimmed |
+| slug | String | Yes | unique | URL-friendly `^[a-z0-9]+(?:-[a-z0-9]+)*$`; max 200 |
+| status | String | Yes | | Enum: `draft` \| `published` \| `archived`, default `draft` |
+| isDeleted | Boolean | No | | Soft delete |
+| createdAt | Date | Yes | | timestamps |
+| updatedAt | Date | Yes | | timestamps |
+
+Editorial rules:
+- No fabricated service content; placeholders clearly marked
+- Draft and archived services are never publicly visible
+- Missing images render a neutral placeholder
+
+Indexes:
+- `slug` unique
+- `{ status: 1, type: 1, createdAt: -1 }`
+- `{ status: 1, keywords: 1 }` (multikey)
+- `{ status: 1, updatedAt: -1 }`
+
 ### News
 
 News and updates (optional at launch).
@@ -273,6 +305,10 @@ Project ──< team >── Person
 | Publication | type | |
 | Project | status | |
 | Project | featured | |
+| Service | slug | unique |
+| Service | status | |
+| Service | type | |
+| Service | keywords | multikey |
 | Opportunity | status | |
 | News | publishedAt | |
 | News | featured | |
