@@ -6,6 +6,7 @@ import HeroSection from "@/components/public/homepage/HeroSection";
 import ResearchAreasSection from "@/components/public/homepage/ResearchAreasSection";
 import AboutPreviewSection from "@/components/public/homepage/AboutPreviewSection";
 import ResearchApproachSection from "@/components/public/homepage/ResearchApproachSection";
+import SelectedServicesCarousel from "@/components/public/homepage/SelectedServicesCarousel";
 import FeaturedPublicationsSection from "@/components/public/homepage/FeaturedPublicationsSection";
 import ProjectsSection from "@/components/public/homepage/ProjectsSection";
 import PeopleSection from "@/components/public/homepage/PeopleSection";
@@ -46,6 +47,10 @@ export default async function Home() {
 
         <div>
           <ResearchApproachSection />
+        </div>
+
+        <div id="services">
+          <SelectedServicesCarousel />
         </div>
 
         {homepageData.featuredPublications.length > 0 ? (
