@@ -64,6 +64,11 @@ export default async function ServiceDetailPage({ params }: PageProps) {
               >
                 {service.type}
               </span>
+              <span
+                className="ml-3 rounded-full bg-[#F1F5F9] px-3 py-0.5 text-xs font-semibold text-[#475569]"
+              >
+                {service.category}
+              </span>
               <span className="ml-3 rounded-full bg-[#E6F4F5] px-3 py-0.5 text-xs font-semibold text-[#0E7C7B]">
                 Published
               </span>
@@ -113,11 +118,31 @@ export default async function ServiceDetailPage({ params }: PageProps) {
               </section>
             )}
 
-            {service.demoResult && (
+            {service.demoResult.length > 0 && (
               <section className="border-t border-[#E2E8F0] pt-8">
-                <h2 className="text-xl font-bold text-[#10243A] mb-4">Demonstration Result</h2>
-                <div className="whitespace-pre-line text-base text-[#475569] leading-relaxed">
-                  {service.demoResult}
+                <h2 className="text-xl font-bold text-[#10243A] mb-4">
+                  Demonstration Results
+                </h2>
+                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                  {service.demoResult.map((result) => (
+                    <div
+                      key={result.id}
+                      className="flex flex-col gap-3 rounded-xl border border-[#E2E8F0] p-4 bg-white"
+                    >
+                      <div className="relative h-48 overflow-hidden rounded-lg border border-[#E2E8F0]">
+                        <Image
+                          src={result.url}
+                          alt={result.altText ?? `Demo result for ${service.title}`}
+                          fill
+                          sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                          className="object-cover"
+                        />
+                      </div>
+                      <p className="text-sm text-[#475569] leading-relaxed">
+                        {result.description}
+                      </p>
+                    </div>
+                  ))}
                 </div>
               </section>
             )}

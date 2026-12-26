@@ -12,6 +12,7 @@ import ProjectsSection from "@/components/public/homepage/ProjectsSection";
 import PeopleSection from "@/components/public/homepage/PeopleSection";
 import PeopleSlider from "@/components/public/homepage/PeopleSlider";
 import CollaborationSection from "@/components/public/homepage/CollaborationSection";
+import ServicesSlider from "@/components/public/services/ServicesSlider";
 
 export const metadata: Metadata = {
   title: "Laboratory of Algorithmic Life Sciences | Dhaka, Bangladesh",
@@ -50,7 +51,8 @@ export default async function Home() {
         </div>
 
         <div id="services">
-          <SelectedServicesCarousel />
+          {/* <SelectedServicesCarousel /> */}
+          <ServicesSlider />
         </div>
 
         {homepageData.featuredPublications.length > 0 ? (

@@ -4,6 +4,7 @@ import Image from "next/image";
 import SiteHeader from "@/components/public/layout/SiteHeader";
 import SiteFooter from "@/components/public/layout/SiteFooter";
 import Card from "@/components/ui/Card";
+import { ServicesSlider } from "@/components/public/services/ServicesSlider";
 import { getServicesDirectoryData } from "@/src/lib/services/services";
 
 export const metadata: Metadata = {
@@ -27,16 +28,18 @@ function firstString(value: string | string[] | undefined): string {
 export default async function ServicesPage({ searchParams }: PageProps) {
   const params = await searchParams;
   const type = firstString(params.type);
+  const category = firstString(params.category);
   const keyword = firstString(params.keyword);
   const q = firstString(params.q);
 
   const { settings, services, facets } = await getServicesDirectoryData({
     type: type || undefined,
+    category: category || undefined,
     keyword: keyword || undefined,
     q: q || undefined,
   });
 
-  const hasFilters = type.length > 0 || keyword.length > 0 || q.length > 0;
+  const hasFilters = type.length > 0 || category.length > 0 || keyword.length > 0 || q.length > 0;
   const isEmpty = services.length === 0;
 
   const option = (value: string, label: string, selected: boolean) => (
@@ -72,6 +75,8 @@ export default async function ServicesPage({ searchParams }: PageProps) {
           </div>
         </header>
 
+        <ServicesSlider />
+
         <section aria-label="Filter services" className="mb-10">
           <form action="/services" method="GET" className="space-y-4">
             <fieldset className="border border-[#E2E8F0] rounded-xl p-5 sm:p-6">
@@ -91,6 +96,20 @@ export default async function ServicesPage({ searchParams }: PageProps) {
                   >
                     <option value="">All types</option>
                     {facets.types.map((t) => option(t, t, t === type))}
+                  </select>
+                </div>
+                <div className="flex flex-col gap-2">
+                  <label htmlFor="filter-category" className="text-sm font-medium text-[#475569]">
+                    Category
+                  </label>
+                  <select
+                    id="filter-category"
+                    name="category"
+                    defaultValue={category || undefined}
+                    className="block w-full rounded-md border border-[#E2E8F0] bg-white px-3 py-2 text-sm text-[#1E293B] focus:outline-none focus:ring-2 focus:ring-[#0E7C7B]"
+                  >
+                    <option value="">All categories</option>
+                    {facets.categories.map((c) => option(c, c, c === category))}
                   </select>
                 </div>
                 <div className="flex flex-col gap-2">
@@ -216,6 +235,11 @@ export default async function ServicesPage({ searchParams }: PageProps) {
                             className="rounded-full bg-[#E6F4F5] px-3 py-0.5 text-xs font-semibold text-[#0E7C7B]"
                           >
                             {service.type}
+                          </span>
+                          <span
+                            className="rounded-full bg-[#F1F5F9] px-3 py-0.5 text-xs font-semibold text-[#475569]"
+                          >
+                            {service.category}
                           </span>
                         </div>
 

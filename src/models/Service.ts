@@ -1,10 +1,26 @@
 import mongoose, { Schema, Document, Model } from "mongoose";
+import {
+  SERVICE_TYPES,
+  SERVICE_CATEGORIES,
+  type ServiceType,
+  type ServiceCategory,
+} from "@/src/lib/services/service-constants";
 
 export type ServiceStatus = "draft" | "published" | "archived";
+
+export const SERVICE_TYPES_MODEL: ServiceType[] = [...SERVICE_TYPES];
+export const SERVICE_CATEGORIES_MODEL: ServiceCategory[] = [...SERVICE_CATEGORIES];
 
 export interface IFaq {
   question: string;
   answer: string;
+}
+
+export interface IDemoResult {
+  media: mongoose.Types.ObjectId;
+  url?: string;
+  altText?: string;
+  description: string;
 }
 
 export interface IService extends Document {
@@ -12,10 +28,11 @@ export interface IService extends Document {
   description: string;
   overview: string;
   keywords: string[];
-  type: string;
+  type: ServiceType;
+  category: ServiceCategory;
   image?: mongoose.Types.ObjectId;
   keyFeatures: string[];
-  demoResult: string;
+  demoResult: IDemoResult[];
   frequentlyAskedQuestions: IFaq[];
   slug: string;
   status: ServiceStatus;
@@ -28,6 +45,8 @@ const MAX_KEYWORDS = 20;
 const MAX_KEYWORD_LENGTH = 60;
 const MAX_KEY_FEATURES = 30;
 const MAX_KEY_FEATURE_LENGTH = 300;
+const MAX_DEMO_RESULTS = 10;
+const MAX_DEMO_RESULT_DESCRIPTION_LENGTH = 500;
 
 function validateKeywords(value: unknown): boolean {
   if (!Array.isArray(value)) return false;
@@ -53,6 +72,42 @@ function validateKeyFeatures(value: unknown): boolean {
   return true;
 }
 
+function validateDemoResults(value: unknown): boolean {
+  if (!Array.isArray(value)) return false;
+  if (value.length < 1 || value.length > MAX_DEMO_RESULTS) return false;
+  for (const item of value) {
+    if (!item || typeof item !== "object") return false;
+    const demo = item as { description?: unknown };
+    const description = typeof demo.description === "string" ? demo.description.trim() : "";
+    if (description.length < 1 || description.length > MAX_DEMO_RESULT_DESCRIPTION_LENGTH) return false;
+  }
+  return true;
+}
+
+const demoResultItemSchema = new Schema<IDemoResult>({
+  media: {
+    type: Schema.Types.ObjectId,
+    ref: "Media",
+    required: [true, "Media is required for each demo result"],
+  },
+  url: {
+    type: String,
+    trim: true,
+    match: [/^https?:\/\/.+/, "URL must be a valid URL"],
+  },
+  altText: {
+    type: String,
+    trim: true,
+    maxlength: [250, "Alt text cannot exceed 250 characters"],
+  },
+  description: {
+    type: String,
+    required: [true, "Description is required"],
+    trim: true,
+    minlength: [1, "Description cannot be empty"],
+    maxlength: [MAX_DEMO_RESULT_DESCRIPTION_LENGTH, "Description cannot exceed 500 characters"],
+  },
+}, { _id: true });
 
 const ServiceSchema = new Schema<IService>(
   {
@@ -88,9 +143,23 @@ const ServiceSchema = new Schema<IService>(
     type: {
       type: String,
       required: [true, "Type is required"],
+      enum: {
+        values: ["General", "Clinical"],
+        message: "Type must be either General or Clinical",
+      },
       trim: true,
-      minlength: [1, "Type cannot be empty"],
       maxlength: [120, "Type cannot exceed 120 characters"],
+    },
+    category: {
+      type: String,
+      required: [true, "Category is required"],
+      enum: {
+        values: ["Proteomics", "Genomics", "Metagenomics", "Transcriptions", "Immunoinformatics", "ML and AI"],
+        message: "Invalid service category",
+      },
+      trim: true,
+      maxlength: [120, "Category cannot exceed 120 characters"],
+      index: true,
     },
     image: {
       type: Schema.Types.ObjectId,
@@ -105,11 +174,12 @@ const ServiceSchema = new Schema<IService>(
       },
     },
     demoResult: {
-      type: String,
-      required: [true, "Demo result is required"],
-      trim: true,
-      minlength: [1, "Demo result cannot be empty"],
-      maxlength: [20000, "Demo result cannot exceed 20000 characters"],
+      type: [demoResultItemSchema],
+      required: [true, "At least one demo result is required"],
+      validate: {
+        validator: validateDemoResults,
+        message: `Demo results must be between 1 and ${MAX_DEMO_RESULTS} items`,
+      },
     },
     frequentlyAskedQuestions: [
       {
@@ -157,6 +227,7 @@ const ServiceSchema = new Schema<IService>(
   { timestamps: true },
 );
 
+ServiceSchema.index({ status: 1, category: 1, createdAt: -1 });
 ServiceSchema.index({ status: 1, type: 1, createdAt: -1 });
 ServiceSchema.index({ status: 1, keywords: 1 });
 ServiceSchema.index({ status: 1, updatedAt: -1 });

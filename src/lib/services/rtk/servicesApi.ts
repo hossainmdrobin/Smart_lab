@@ -6,6 +6,12 @@ export interface Faq {
   answer: string;
 }
 
+export interface DemoResult {
+  id: string;
+  media: string | { id: string; url: string; altText?: string } | null;
+  description: string;
+}
+
 export interface Service {
   _id: string;
   id: string;
@@ -15,9 +21,10 @@ export interface Service {
   overview: string;
   keywords: string[];
   type: string;
+  category: string;
   image: string | { id: string; url: string; altText?: string } | null;
   keyFeatures: string[];
-  demoResult: string;
+  demoResult: DemoResult[];
   frequentlyAskedQuestions: Faq[];
   status: string;
   isDeleted: boolean;

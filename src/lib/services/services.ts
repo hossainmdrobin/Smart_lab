@@ -15,6 +15,14 @@ export interface PublicServiceFaq {
   answer: string;
 }
 
+export interface PublicServiceDemoResult {
+  id: string;
+  mediaId: string;
+  url: string;
+  altText?: string;
+  description: string;
+}
+
 export interface PublicService {
   id: string;
   slug: string;
@@ -23,9 +31,10 @@ export interface PublicService {
   overview: string;
   keywords: string[];
   type: string;
+  category: string;
   image: PublicServiceImage | null;
   keyFeatures: string[];
-  demoResult: string;
+  demoResult: PublicServiceDemoResult[];
   frequentlyAskedQuestions: PublicServiceFaq[];
   updatedAt: Date;
 }
@@ -35,6 +44,7 @@ export interface ServicesDirectoryData {
   services: PublicService[];
   facets: {
     types: string[];
+    categories: string[];
     keywords: string[];
   };
 }
@@ -64,6 +74,7 @@ function escapeRegExp(value: string): string {
 
 export function buildServiceFilter(params: {
   type?: string | null;
+  category?: string | null;
   keyword?: string | null;
   q?: string | null;
   includeDrafts?: boolean;
@@ -80,6 +91,13 @@ export function buildServiceFilter(params: {
     }
   }
 
+  if (params.category) {
+    const category = params.category.trim();
+    if (category.length > 0) {
+      query.category = new RegExp(`^${escapeRegExp(category)}$`, "i");
+    }
+  }
+
   if (params.keyword) {
     const keyword = params.keyword.trim();
     if (keyword.length > 0) {
@@ -88,9 +106,9 @@ export function buildServiceFilter(params: {
   }
 
   if (params.q) {
-    const q = params.q.trim();
-    if (q.length > 0) {
-      const safeQ = q.slice(0, MAX_SEARCH_LENGTH);
+    const queryQ = params.q.trim();
+    if (queryQ.length > 0) {
+      const safeQ = queryQ.slice(0, MAX_SEARCH_LENGTH);
       const pattern = new RegExp(escapeRegExp(safeQ), "i");
       query.$or = [
         { title: pattern },
@@ -104,8 +122,34 @@ export function buildServiceFilter(params: {
   return query;
 }
 
+type PopulatedImage = { _id: Types.ObjectId; url: string; altText?: string } | null;
+type PopulatedDemoMedia = { _id: Types.ObjectId; url: string; altText?: string } | string | null;
+
+function normalizeDemoResult(item: unknown): PublicServiceDemoResult | null {
+  const demo = item as { _id?: unknown; media?: PopulatedDemoMedia; description?: unknown } | null;
+  if (!demo) return null;
+  const media = demo.media;
+  let mediaId = "";
+  let url = "";
+  let altText: string | undefined;
+  if (media && typeof media === "object" && "_id" in media) {
+    mediaId = String((media as { _id: Types.ObjectId })._id);
+    url = (media as { url?: string }).url ?? "";
+    altText = (media as { altText?: string }).altText;
+  } else if (typeof media === "string") {
+    mediaId = media;
+  }
+  if (!mediaId || !url) return null;
+  return {
+    id: demo._id ? String(demo._id) : mediaId,
+    mediaId,
+    url,
+    altText,
+    description: typeof demo.description === "string" ? demo.description : "",
+  };
+}
+
 function normalizeService(doc: IService): PublicService {
-  type PopulatedImage = { _id: Types.ObjectId; url: string; altText?: string } | null;
   const image = doc.image as unknown as PopulatedImage;
 
   return {
@@ -116,6 +160,7 @@ function normalizeService(doc: IService): PublicService {
     overview: doc.overview,
     keywords: Array.isArray(doc.keywords) ? doc.keywords : [],
     type: doc.type,
+    category: doc.category,
     image: image && typeof image === "object" && image._id
       ? {
           id: String(image._id),
@@ -124,7 +169,9 @@ function normalizeService(doc: IService): PublicService {
         }
       : null,
     keyFeatures: Array.isArray(doc.keyFeatures) ? doc.keyFeatures : [],
-    demoResult: doc.demoResult,
+    demoResult: Array.isArray(doc.demoResult)
+      ? doc.demoResult.map(normalizeDemoResult).filter((item): item is PublicServiceDemoResult => Boolean(item))
+      : [],
     frequentlyAskedQuestions: Array.isArray(doc.frequentlyAskedQuestions)
       ? doc.frequentlyAskedQuestions.map((faq) => ({
           question: faq.question,
@@ -174,6 +221,7 @@ async function getSettings(): Promise<HomepageSettings> {
 
 export async function getServicesDirectoryData(params: {
   type?: string | null;
+  category?: string | null;
   keyword?: string | null;
   q?: string | null;
 }): Promise<ServicesDirectoryData> {
@@ -190,25 +238,33 @@ export async function getServicesDirectoryData(params: {
   }
 
   let services: PublicService[] = [];
-  let facets: ServicesDirectoryData["facets"] = { types: [], keywords: [] };
+  let facets: ServicesDirectoryData["facets"] = { types: [], categories: [], keywords: [] };
 
   try {
     await dbConnect();
     const filter = buildServiceFilter(params);
 
-    const [serviceDocs, typeFacets, keywordFacets] = await Promise.all([
+    const [serviceDocs, typeFacets, categoryFacets, keywordFacets] = await Promise.all([
       Service.find(filter)
         .select(
-          "slug title description overview keywords type image keyFeatures demoResult frequentlyAskedQuestions updatedAt",
+          "slug title description overview keywords type category image keyFeatures demoResult frequentlyAskedQuestions updatedAt",
         )
         .sort({ createdAt: -1 })
         .populate({
           path: "image",
           select: "url altText",
         })
+        .populate({
+          path: "demoResult.media",
+          select: "url altText",
+        })
         .lean()
         .exec() as unknown as IService[],
       Service.distinct("type", {
+        status: "published",
+        isDeleted: { $ne: true },
+      }).exec() as unknown as string[],
+      Service.distinct("category", {
         status: "published",
         isDeleted: { $ne: true },
       }).exec() as unknown as string[],
@@ -222,13 +278,14 @@ export async function getServicesDirectoryData(params: {
 
     facets = {
       types: Array.isArray(typeFacets) ? typeFacets.filter(Boolean).sort() : [],
+      categories: Array.isArray(categoryFacets) ? categoryFacets.filter(Boolean).sort() : [],
       keywords: Array.isArray(keywordFacets)
         ? keywordFacets.filter(Boolean).sort()
         : [],
     };
   } catch {
     services = [];
-    facets = { types: [], keywords: [] };
+    facets = { types: [], categories: [], keywords: [] };
   }
 
   return { settings, services, facets };
@@ -260,10 +317,14 @@ export async function getServiceDetailData(slug: string): Promise<{
       isDeleted: { $ne: true },
     })
       .select(
-        "slug title description overview keywords type image keyFeatures demoResult frequentlyAskedQuestions updatedAt",
+        "slug title description overview keywords type category image keyFeatures demoResult frequentlyAskedQuestions updatedAt",
       )
       .populate({
         path: "image",
+        select: "url altText",
+      })
+      .populate({
+        path: "demoResult.media",
         select: "url altText",
       })
       .lean()

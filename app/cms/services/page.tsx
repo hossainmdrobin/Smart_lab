@@ -9,8 +9,14 @@ import {
   useUpdateServiceMutation,
   useDeleteServiceMutation,
   type Service,
+  type DemoResult,
 } from "@/src/lib/services/rtk/servicesApi";
 import { useGetMediaQuery } from "@/src/lib/services/rtk/mediaApi";
+import {
+  SERVICE_TYPES,
+  SERVICE_CATEGORIES,
+  MAX_DEMO_RESULTS,
+} from "@/src/lib/services/service-constants";
 import Card from "@/components/ui/Card";
 import ImageUploadField from "@/components/cms/ImageUploadField";
 
@@ -37,6 +43,13 @@ function parseKeywords(value: string): string[] {
   return keywords;
 }
 
+interface DemoResultForm {
+  media: string;
+  url: string;
+  altText: string;
+  description: string;
+}
+
 export default function CmsServicesPage() {
   const { data: services = [], isLoading } = useGetServicesQuery({ scope: "admin" });
   const { data: media = [] } = useGetMediaQuery();
@@ -44,23 +57,19 @@ export default function CmsServicesPage() {
   const [updateService] = useUpdateServiceMutation();
   const [deleteService] = useDeleteServiceMutation();
 
-  const existingTypes = useMemo(
-    () => [...new Set(services.map((s) => s.type).filter(Boolean))].sort(),
-    [services],
-  );
-
   const [isEditing, setIsEditing] = useState<string | null>(null);
   const [form, setForm] = useState({
     title: "",
     slug: "",
     type: "",
+    category: "",
     description: "",
     overview: "",
     keywords: "",
     image: "",
     imagePreview: null as string | null,
     keyFeatures: [""],
-    demoResult: "",
+    demoResult: [{ media: "", url: "", altText: "", description: "" }] as DemoResultForm[],
     frequentlyAskedQuestions: [{ question: "", answer: "" }],
     status: "draft",
   });
@@ -139,6 +148,72 @@ export default function CmsServicesPage() {
     }));
   }
 
+  function addDemoResult() {
+    if (form.demoResult.length >= MAX_DEMO_RESULTS) return;
+    setForm((prev) => ({
+      ...prev,
+      demoResult: [
+        ...prev.demoResult,
+        { media: "", url: "", altText: "", description: "" },
+      ],
+    }));
+  }
+
+  function removeDemoResult(index: number) {
+    if (form.demoResult.length <= 1) return;
+    setForm((prev) => ({
+      ...prev,
+      demoResult: prev.demoResult.filter((_, i) => i !== index),
+    }));
+  }
+
+  function updateDemoResultMedia(index: number, mediaId: string, url: string, altText: string) {
+    setForm((prev) => ({
+      ...prev,
+      demoResult: prev.demoResult.map((item, i) =>
+        i === index ? { ...item, media: mediaId, url, altText } : item,
+      ),
+    }));
+  }
+
+  function updateDemoResultDescription(index: number, value: string) {
+    setForm((prev) => ({
+      ...prev,
+      demoResult: prev.demoResult.map((item, i) =>
+        i === index ? { ...item, description: value } : item,
+      ),
+    }));
+  }
+
+  function handleDemoResultExistingMedia(index: number, value: string) {
+    if (!value) {
+      setForm((prev) => ({
+        ...prev,
+        demoResult: prev.demoResult.map((item, i) =>
+          i === index ? { ...item, media: "", url: "", altText: "" } : item,
+        ),
+      }));
+      return;
+    }
+    const mediaItem = existingMediaMap.get(value);
+    if (mediaItem) {
+      updateDemoResultMedia(index, mediaItem._id, mediaItem.url, "");
+    }
+  }
+
+  function handleDemoResultUpload(index: number, mediaId: string, url: string) {
+    updateDemoResultMedia(index, mediaId, url, "");
+  }
+
+  function handleDemoResultRemoveMedia(index: number) {
+    setForm((prev) => ({
+      ...prev,
+      demoResult: prev.demoResult.map((item, i) =>
+        i === index ? { ...item, media: "", url: "", altText: "" } : item,
+      ),
+    }));
+  }
+
   function handleImageChange(mediaId: string, url: string) {
     setForm((prev) => ({ ...prev, image: mediaId, imagePreview: url }));
   }
@@ -175,6 +250,17 @@ export default function CmsServicesPage() {
         throw new Error("Provide between 1 and 30 key features");
       }
 
+      const demoResult: DemoResult[] = form.demoResult
+        .map((item) => ({
+          id: "",
+          media: item.media.trim(),
+          description: item.description.trim(),
+        }))
+        .filter((item) => item.media.length > 0 && item.description.length > 0);
+      if (demoResult.length < 1 || demoResult.length > MAX_DEMO_RESULTS) {
+        throw new Error(`Provide between 1 and ${MAX_DEMO_RESULTS} demo results`);
+      }
+
       const faqs = form.frequentlyAskedQuestions.filter(
         (f) => f.question.trim().length > 0 || f.answer.trim().length > 0,
       );
@@ -199,12 +285,13 @@ export default function CmsServicesPage() {
         title: form.title.trim(),
         slug,
         type: form.type.trim(),
+        category: form.category.trim(),
         description: form.description.trim(),
         overview: form.overview.trim(),
         keywords,
         image: form.image || undefined,
         keyFeatures,
-        demoResult: form.demoResult.trim(),
+        demoResult,
         frequentlyAskedQuestions: faqs.map((f) => ({
           question: f.question.trim(),
           answer: f.answer.trim(),
@@ -222,13 +309,14 @@ export default function CmsServicesPage() {
         title: "",
         slug: "",
         type: "",
+        category: "",
         description: "",
         overview: "",
         keywords: "",
         image: "",
         imagePreview: null,
         keyFeatures: [""],
-        demoResult: "",
+        demoResult: [{ media: "", url: "", altText: "", description: "" }],
         frequentlyAskedQuestions: [{ question: "", answer: "" }],
         status: "draft",
       });
@@ -255,6 +343,7 @@ export default function CmsServicesPage() {
       title: service.title || "",
       slug: service.slug || "",
       type: service.type || "",
+      category: service.category || "",
       description: service.description || "",
       overview: service.overview || "",
       keywords: Array.isArray(service.keywords) ? service.keywords.join(", ") : "",
@@ -267,7 +356,19 @@ export default function CmsServicesPage() {
       keyFeatures: Array.isArray(service.keyFeatures) && service.keyFeatures.length > 0
         ? service.keyFeatures
         : [""],
-      demoResult: service.demoResult || "",
+      demoResult: Array.isArray(service.demoResult) && service.demoResult.length > 0
+        ? service.demoResult.map((item) => ({
+            media:
+              item.media && typeof item.media === "object" ? item.media.id : (item.media || ""),
+            url:
+              item.media && typeof item.media === "object" ? item.media.url : "",
+            altText:
+              item.media && typeof item.media === "object"
+                ? item.media.altText ?? ""
+                : "",
+            description: item.description || "",
+          }))
+        : [{ media: "", url: "", altText: "", description: "" }],
       frequentlyAskedQuestions:
         Array.isArray(service.frequentlyAskedQuestions) &&
         service.frequentlyAskedQuestions.length > 0
@@ -338,24 +439,36 @@ export default function CmsServicesPage() {
 
           <div className="sm:col-span-2">
             <label className="block text-sm font-medium text-gray-700">Type <span className="text-red-500">*</span></label>
-            <div className="flex flex-col gap-2">
-              <input
-                list="service-types"
-                value={form.type}
-                onChange={(e) =>
-                  setForm((prev) => ({ ...prev, type: e.target.value }))
-                }
-                className="mt-1 block w-full rounded-md border border-gray-300 p-2 text-sm shadow-sm"
-              />
-              <datalist id="service-types">
-                {existingTypes.map((t) => (
-                  <option key={t} value={t}>{t}</option>
-                ))}
-              </datalist>
-              <p className="text-xs text-gray-400">
-                Start typing a type, or choose an existing one. Custom values are allowed.
-              </p>
-            </div>
+            <select
+              required
+              value={form.type}
+              onChange={(e) => setForm((prev) => ({ ...prev, type: e.target.value }))}
+              className="mt-1 block w-full rounded-md border border-gray-300 p-2 text-sm shadow-sm"
+            >
+              <option value="">Select a type</option>
+              {SERVICE_TYPES.map((t) => (
+                <option key={t} value={t}>
+                  {t}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="sm:col-span-2">
+            <label className="block text-sm font-medium text-gray-700">Category <span className="text-red-500">*</span></label>
+            <select
+              required
+              value={form.category}
+              onChange={(e) => setForm((prev) => ({ ...prev, category: e.target.value }))}
+              className="mt-1 block w-full rounded-md border border-gray-300 p-2 text-sm shadow-sm"
+            >
+              <option value="">Select a category</option>
+              {SERVICE_CATEGORIES.map((c) => (
+                <option key={c} value={c}>
+                  {c}
+                </option>
+              ))}
+            </select>
           </div>
 
           <div>
@@ -483,15 +596,89 @@ export default function CmsServicesPage() {
           </div>
 
           <div className="sm:col-span-2">
-            <label className="block text-sm font-medium text-gray-700">Demo Result <span className="text-red-500">*</span></label>
-            <textarea
-              rows={4}
-              required
-              value={form.demoResult}
-              onChange={(e) => setForm({ ...form, demoResult: e.target.value })}
-              className="mt-1 block w-full rounded-md border border-gray-300 p-2 text-sm shadow-sm"
-            />
-            <p className="text-xs text-gray-400">Plain text only. No HTML or Markdown.</p>
+            <div className="flex items-center justify-between mb-2">
+              <label className="block text-sm font-medium text-gray-700">Demo Results <span className="text-red-500">*</span></label>
+              <button
+                type="button"
+                onClick={addDemoResult}
+                disabled={form.demoResult.length >= MAX_DEMO_RESULTS}
+                className="text-sm text-[#0E7C7B] hover:underline disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                + Add Demo Result
+              </button>
+            </div>
+            <p className="text-xs text-gray-400 mb-3">
+              Upload or select a photo from the media library and add a short description
+              (max 500 characters). {form.demoResult.length}/{MAX_DEMO_RESULTS} demo results.
+            </p>
+            {form.demoResult.length === 0 && (
+              <p className="text-sm text-gray-500 italic">No demo results added yet.</p>
+            )}
+            <div className="space-y-3">
+              {form.demoResult.map((item, index) => (
+                <div
+                  key={index}
+                  className="p-3 border rounded-lg bg-gray-50 flex flex-col sm:flex-row gap-4 items-start"
+                >
+                  <div className="flex-1 min-w-0 flex flex-col sm:flex-row gap-2 items-start">
+                    <div className="flex flex-col gap-2 w-full sm:w-auto">
+                      <label className="text-xs font-medium text-gray-600">Photo</label>
+                      <select
+                        value={item.media}
+                        onChange={(e) => handleDemoResultExistingMedia(index, e.target.value)}
+                        className="mt-1 block w-full rounded-md border border-gray-300 p-2 text-sm shadow-sm"
+                      >
+                        <option value="">None</option>
+                        {media.map((m) => (
+                          <option key={String(m._id)} value={String(m._id)}>
+                            {String(m.originalName)}
+                          </option>
+                        ))}
+                      </select>
+                      <ImageUploadField
+                        label="Or upload a new photo"
+                        value={item.media || undefined}
+                        previewUrl={item.url || undefined}
+                        onChange={(mediaId, url) => handleDemoResultUpload(index, mediaId, url)}
+                        helperText="JPEG, PNG, or WebP."
+                      />
+                      {item.media && (
+                        <button
+                          type="button"
+                          onClick={() => handleDemoResultRemoveMedia(index)}
+                          className="text-xs text-red-600 hover:underline"
+                        >
+                          Remove photo
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                  <div className="flex-1 min-w-0 flex flex-col gap-2 w-full">
+                    <label className="block text-sm font-medium text-gray-700">Description <span className="text-red-500">*</span></label>
+                    <textarea
+                      rows={2}
+                      required
+                      value={item.description}
+                      onChange={(e) => updateDemoResultDescription(index, e.target.value)}
+                      placeholder="Short description of the demo result"
+                      className="mt-1 block w-full rounded-md border border-gray-300 p-2 text-sm shadow-sm"
+                    />
+                    <p className="text-xs text-gray-400">Max 500 characters.</p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => removeDemoResult(index)}
+                    disabled={form.demoResult.length <= 1}
+                    className="text-xs text-red-600 hover:underline disabled:opacity-50 disabled:cursor-not-allowed self-start sm:self-end"
+                  >
+                    Remove
+                  </button>
+                </div>
+              ))}
+            </div>
+            <p className="text-xs text-gray-400 mt-1">
+              Maximum {MAX_DEMO_RESULTS} demo results. Each requires a photo and a short description.
+            </p>
           </div>
 
           <div className="sm:col-span-2">
@@ -565,13 +752,14 @@ export default function CmsServicesPage() {
                     title: "",
                     slug: "",
                     type: "",
+                    category: "",
                     description: "",
                     overview: "",
                     keywords: "",
                     image: "",
                     imagePreview: null,
                     keyFeatures: [""],
-                    demoResult: "",
+                    demoResult: [{ media: "", url: "", altText: "", description: "" }],
                     frequentlyAskedQuestions: [{ question: "", answer: "" }],
                     status: "draft",
                   });
@@ -600,6 +788,7 @@ export default function CmsServicesPage() {
                   <th className="p-3">Title</th>
                   <th className="p-3">Slug</th>
                   <th className="p-3">Type</th>
+                  <th className="p-3">Category</th>
                   <th className="p-3">Status</th>
                   <th className="p-3 text-right">Actions</th>
                 </tr>
@@ -610,6 +799,7 @@ export default function CmsServicesPage() {
                     <td className="p-3 font-medium text-gray-900">{s.title}</td>
                     <td className="p-3 text-gray-600 font-mono text-xs">{s.slug}</td>
                     <td className="p-3 text-gray-600 capitalize">{s.type}</td>
+                    <td className="p-3 text-gray-600 capitalize">{s.category}</td>
                     <td className="p-3 capitalize">{s.status}</td>
                     <td className="p-3 text-right space-x-2">
                       <button

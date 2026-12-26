@@ -21,14 +21,31 @@ const updateServiceSchema = z.object({
     .min(1, "At least one keyword is required")
     .max(20, "Cannot exceed 20 keywords")
     .optional(),
-  type: z.string().min(1, "Type is required").max(120, "Type cannot exceed 120 characters").optional(),
+  type: z.enum(["General", "Clinical"], {
+    errorMap: () => ({ message: "Type must be either General or Clinical" }),
+  }).optional(),
+  category: z.enum(
+    ["Proteomics", "Genomics", "Metagenomics", "Transcriptions", "Immunoinformatics", "ML and AI"],
+    {
+      errorMap: () => ({ message: "Invalid service category" }),
+    },
+  ).optional(),
   image: z.string().optional().or(z.literal("")),
   keyFeatures: z
     .array(z.string().min(1, "Key feature cannot be empty").max(300, "Key feature cannot exceed 300 characters"))
     .min(1, "At least one key feature is required")
     .max(30, "Cannot exceed 30 key features")
     .optional(),
-  demoResult: z.string().min(1, "Demo result is required").max(20000, "Demo result cannot exceed 20000 characters").optional(),
+  demoResult: z
+    .array(
+      z.object({
+        media: z.string().min(1, "Media is required for each demo result"),
+        description: z.string().min(1, "Description is required").max(500, "Description cannot exceed 500 characters"),
+      }),
+    )
+    .min(1, "At least one demo result is required")
+    .max(10, "Cannot exceed 10 demo results")
+    .optional(),
   frequentlyAskedQuestions: z
     .array(
       z.object({
@@ -54,6 +71,13 @@ function cleanImage(value: string | undefined): string | undefined {
   if (value === undefined || value === "") return undefined;
   if (!Types.ObjectId.isValid(value)) {
     throw new ApiError({ code: "BAD_REQUEST", message: "Invalid image ID" });
+  }
+  return value;
+}
+
+function cleanMediaId(value: string): string {
+  if (!Types.ObjectId.isValid(value)) {
+    throw new ApiError({ code: "BAD_REQUEST", message: "Invalid media ID" });
   }
   return value;
 }
@@ -105,6 +129,10 @@ export async function GET(
         path: "image",
         select: "url altText",
       })
+      .populate({
+        path: "demoResult.media",
+        select: "url altText",
+      })
       .lean()
       .exec();
 
@@ -143,6 +171,12 @@ export async function PUT(
     if (data.image !== undefined) {
       cleanData.image = cleanImage(data.image);
     }
+    if (data.demoResult !== undefined) {
+      cleanData.demoResult = data.demoResult.map((item) => ({
+        media: cleanMediaId(item.media),
+        description: item.description.trim(),
+      }));
+    }
 
     const service = await Service.findByIdAndUpdate(id, cleanData, {
       new: true,
@@ -150,6 +184,10 @@ export async function PUT(
     })
       .populate({
         path: "image",
+        select: "url altText",
+      })
+      .populate({
+        path: "demoResult.media",
         select: "url altText",
       })
       .lean()
