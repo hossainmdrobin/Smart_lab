@@ -147,7 +147,6 @@ export default async function PeoplePage() {
   const researchAssociates = currentMembers.filter((p) => p.role === "research-associate");
   const researchAssistants = currentMembers.filter((p) => p.role === "research-assistant");
   const studentTrainees = currentMembers.filter((p) => p.role === "student-trainee");
-  const collaborators = currentMembers.filter((p) => p.role === "collaborator");
 
   return (
     <div className="min-h-full bg-[#F5F8FA] text-[#1E293B]">
@@ -236,19 +235,6 @@ export default async function PeoplePage() {
                 </h2>
                 <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
                   {studentTrainees.map((person) => (
-                    <PersonCard key={person.id} person={person} />
-                  ))}
-                </div>
-              </section>
-            ) : null}
-
-            {collaborators.length > 0 ? (
-              <section>
-                <h2 className="text-2xl font-bold text-[#10243A] tracking-tight mb-6">
-                  Collaborators
-                </h2>
-                <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                  {collaborators.map((person) => (
                     <PersonCard key={person.id} person={person} />
                   ))}
                 </div>
