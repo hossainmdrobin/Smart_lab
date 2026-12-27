@@ -1,7 +1,6 @@
 import { HomeService } from '@/src/lib/services/homepage'
 import Image from 'next/image'
 import Link from 'next/link'
-import React from 'react'
 
 export default function ServiceCard({ service,flatIndex }: {flatIndex:number, service: HomeService }) {
     return (
