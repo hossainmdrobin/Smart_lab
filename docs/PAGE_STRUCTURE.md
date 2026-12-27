@@ -14,6 +14,8 @@
 /people/[id] (Person profile)
 /publications (Publications list)
 /publications/[id] (Publication detail)
+/services (Services showcase with filtering)
+/services/[slug] (Service detail)
 /contact (Contact + inquiry form)
 /projects (Projects — optional, when content ready)
 /opportunities (Opportunities — optional, when content ready)
@@ -28,7 +30,7 @@
 
 ## Navigation
 
-Main navigation (all pages): Home | About | Research | People | Publications | Contact
+Main navigation (all pages): Home | About | Research | Services | People | Publications | Contact
 
 Projects, Opportunities, and News appear in navigation only when content is ready. Do not publish empty pages.
 
@@ -129,6 +131,35 @@ Sections:
 
 **Server/client boundary:** Entirely Server Component.
 
+### Services (`/services`)
+
+**Server Component.** Data fetched server-side via the service layer (Mongoose), not RTK Query.
+
+Sections:
+1. Skip-to-content link, header, and navigation
+2. Page title "Services" and introduction describing the computational service catalogue
+3. Filter form — server-rendered GET form with `type` select, `keyword` select, and `q` text search; submit and clear-filters controls
+4. Results count and active-filter indication
+5. Service cards grid — type badge, title link, short description, keyword tags, optional image, "View service" action
+6. Empty states: no services at all vs no matches for current filters (with clear-filters action)
+
+**Server/client boundary:** Entirely Server Component. Filter form works without JavaScript (progressive enhancement).
+
+### Service detail (`/services/[slug]`)
+
+**Server Component.** `generateMetadata` awaits `params` (Next.js 16). Unpublished, deleted, or unknown slugs return `notFound()`.
+
+Sections:
+1. Back link to `/services`
+2. Title, type badge, published badge
+3. Optional service image with meaningful alt text
+4. Overview and summary
+5. Key features list
+6. Demonstration result as plain text (`whitespace-pre-line`, no `dangerouslySetInnerHTML`)
+7. Frequently asked questions — each question as `h3` with answer paragraph
+
+**Server/client boundary:** Entirely Server Component. No fabricated relationships or cross-links beyond the Services section and global navigation.
+
 ### Contact (`/contact`)
 
 **Server Component shell + Client Component form.**
@@ -186,6 +217,10 @@ Sections:
 
 **Server Component** (requires auth: admin, editor). List all projects, create/edit, draft/publish.
 
+### CMS services management (`/cms/services`)
+
+**Server Component** (requires auth: admin, editor). List all services including drafts, create/edit, soft delete, publish/unpublish.
+
 ### CMS settings (`/cms/settings`)
 
 **Server Component** (requires auth: admin only). Site title, contact email, social links, footer text.
@@ -201,6 +236,8 @@ Sections:
 | People/[id] | Yes | No | Static profile |
 | Publications | Yes | Optional | Listing static; filters optional client-side |
 | Publications/[id] | Yes | No | Static detail |
+| Services | Yes | No | Static listing with server-rendered filter form |
+| Services/[slug] | Yes | No | Static detail |
 | Contact | Yes | Yes | Form interactivity |
 | Projects | Yes | Optional | Static listing |
 | Opportunities | Yes | Optional | Static listing |
@@ -229,11 +266,12 @@ Each public page uses `generateMetadata` (Server Component) for:
 | Research | Research \| Laboratory of Algorithmic Life Sciences | Our research themes: computational drug design, DFT, molecular docking, molecular dynamics, network pharmacology, machine learning, and AI in drug discovery. |
 | People | People \| Laboratory of Algorithmic Life Sciences | Meet the team at the Laboratory of Algorithmic Life Sciences — leadership, research associates, assistants, students, and collaborators. |
 | Publications | Publications \| Laboratory of Algorithmic Life Sciences | Verified scientific publications from the Laboratory of Algorithmic Life Sciences, Dhaka, Bangladesh. |
+| Services | Services \| Laboratory of Algorithmic Life Sciences | Computational services offered by the Laboratory of Algorithmic Life Sciences in Dhaka, Bangladesh, with filtering by type, keyword, and search. |
 | Contact | Contact \| Laboratory of Algorithmic Life Sciences | Contact the Laboratory of Algorithmic Life Sciences in Dhaka, Bangladesh for research collaboration and recruitment inquiries. |
 
 ## XML sitemap
 
-Generated at `/sitemap.xml` including all public pages (Home, About, Research, People, Publications, Contact, Projects, Opportunities, News when content ready). Excludes draft content and CMS routes.
+Generated at `/sitemap.xml` including all public pages (Home, About, Research, Services, People, Publications, Contact, Projects, Opportunities, News when content ready). Excludes draft content and CMS routes.
 
 ## Accessibility per page
 

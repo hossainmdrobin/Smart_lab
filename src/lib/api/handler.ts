@@ -10,6 +10,7 @@ export function handleApiError(err: unknown) {
       NOT_FOUND: 404,
       CONFLICT: 409,
       BAD_REQUEST: 400,
+      SERVICE_UNAVAILABLE: 503,
     };
     const status = statusMap[err.code] || 400;
     return new NextResponse(JSON.stringify(toErrorPayload(err)), {

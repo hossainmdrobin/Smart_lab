@@ -6,11 +6,13 @@ import HeroSection from "@/components/public/homepage/HeroSection";
 import ResearchAreasSection from "@/components/public/homepage/ResearchAreasSection";
 import AboutPreviewSection from "@/components/public/homepage/AboutPreviewSection";
 import ResearchApproachSection from "@/components/public/homepage/ResearchApproachSection";
+import SelectedServicesCarousel from "@/components/public/homepage/SelectedServicesCarousel";
 import FeaturedPublicationsSection from "@/components/public/homepage/FeaturedPublicationsSection";
 import ProjectsSection from "@/components/public/homepage/ProjectsSection";
 import PeopleSection from "@/components/public/homepage/PeopleSection";
 import PeopleSlider from "@/components/public/homepage/PeopleSlider";
 import CollaborationSection from "@/components/public/homepage/CollaborationSection";
+import ServicesSlider from "@/components/public/services/ServicesSlider";
 
 export const metadata: Metadata = {
   title: "Laboratory of Algorithmic Life Sciences | Dhaka, Bangladesh",
@@ -20,7 +22,7 @@ export const metadata: Metadata = {
 
 export default async function Home() {
   const homepageData = await getHomepageData();
-  // console.log("Homepage Data",homepageData)
+  console.log("Homepage Data",homepageData)
 
   return (
     <div className="min-h-full bg-[#F5F8FA] text-[#1E293B]">
@@ -48,6 +50,10 @@ export default async function Home() {
           <ResearchApproachSection />
         </div>
 
+        <div id="services">
+          <ServicesSlider services={homepageData.mappedServices || []} />
+        </div>
+
         {homepageData.featuredPublications.length > 0 ? (
           <div id="publications">
             <FeaturedPublicationsSection
@@ -61,12 +67,6 @@ export default async function Home() {
             <ProjectsSection projects={homepageData.featuredProjects} />
           </div>
         ) : null}
-
-        {/* {homepageData.selectedPeople.length > 0 ? (
-          <div id="people">
-            <PeopleSection people={homepageData.selectedPeople} />
-          </div>
-        ) : null} */}
 
         {homepageData.allPeople.length > 0 ? (
           <div id="people-slider">

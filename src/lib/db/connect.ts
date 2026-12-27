@@ -10,6 +10,7 @@ import "@/src/models/Person";
 import "@/src/models/Opportunity";
 import "@/src/models/News";
 import "@/src/models/Media";
+import "@/src/models/Service";
 import "@/src/models/ContactInquiry";
 import "@/src/models/AuthOtpToken";
 

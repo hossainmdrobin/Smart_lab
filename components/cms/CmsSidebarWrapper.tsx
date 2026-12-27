@@ -10,6 +10,7 @@ const SIDEBAR_ITEMS = [
   { href: "/cms/people", label: "People" },
   { href: "/cms/publications", label: "Publications" },
   { href: "/cms/projects", label: "Projects" },
+  { href: "/cms/services", label: "Services" },
   { href: "/cms/research-themes", label: "Research Themes" },
   { href: "/cms/opportunities", label: "Opportunities" },
   { href: "/cms/news", label: "News & Updates" },

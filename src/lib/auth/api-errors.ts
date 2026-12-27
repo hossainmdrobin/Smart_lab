@@ -7,6 +7,7 @@ export type ApiErrorCode =
   | "CONFLICT"
   | "RATE_LIMITED"
   | "INTERNAL_ERROR"
+  | "SERVICE_UNAVAILABLE"
   | "OTP_INVALID"
   | "OTP_EXPIRED";
 

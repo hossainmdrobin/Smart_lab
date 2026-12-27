@@ -5,6 +5,8 @@ import { Person, type IPerson } from "@/src/models/Person";
 import { ResearchTheme, type IResearchTheme } from "@/src/models/ResearchTheme";
 import { Setting, type ISetting } from "@/src/models/Setting";
 import type { Types } from "mongoose";
+import Service from "@/src/models/Service";
+import { ServiceCategory, ServiceType } from "./service-constants";
 
 export interface HomepageSettings {
   contactEmail: string | null;
@@ -13,6 +15,17 @@ export interface HomepageSettings {
   socialLinks: Array<{ label: string; href: string }>; // validated URLs only
 }
 
+export interface HomeService {
+  title: string;
+  description: string;
+  overview: string;
+  keywords: string[];
+  type: ServiceType;
+  category: ServiceCategory;
+  image: { url: string };
+  keyFeatures: string[];
+  slug: string;
+}
 export interface AllPerson {
   id: string;
   fullName: string;
@@ -131,6 +144,7 @@ export async function getHomepageData(): Promise<{
   researchThemes: HomepageResearchTheme[];
   selectedPeople: SelectedPerson[];
   allPeople: AllPerson[];
+  mappedServices: HomeService[];
 }> {
   try {
     await dbConnect();
@@ -147,6 +161,7 @@ export async function getHomepageData(): Promise<{
       researchThemes: [],
       selectedPeople: [],
       allPeople: [],
+      mappedServices: []
     };
   }
 
@@ -211,74 +226,79 @@ export async function getHomepageData(): Promise<{
     photo?: PersonPhotoLean | null;
   };
 
-  const [settingsDocs, publications, projects, researchThemeDocs, people] =
+  const [settingsDocs, publications, projects, researchThemeDocs, people, services] =
     await Promise.all([
-    (await Setting.find({
-      key: { $in: ["contactEmail", "privacyPolicyUrl", "socialLinks"] },
-    })
-      .select("key value")
-      .lean()
-      .exec()) as unknown as SettingLean[],
-    (await Publication.find({
-      status: "published",
-      featured: true,
-      isDeleted: { $ne: true },
-    })
-      .select(
-        "title authors journal year doi publisherUrl type figure featuredAt",
-      )
-      .sort({ featuredAt: -1, updatedAt: -1 })
-      .limit(3)
-      .populate({
-        path: "figure",
-        select: "url altText",
+      (await Setting.find({
+        key: { $in: ["contactEmail", "privacyPolicyUrl", "socialLinks"] },
       })
-      .populate({
-        path: "authors.person",
-        select: "fullName",
+        .select("key value")
+        .lean()
+        .exec()) as unknown as SettingLean[],
+      (await Publication.find({
+        status: "published",
+        featured: true,
+        isDeleted: { $ne: true },
       })
-      .lean()
-      .exec()) as unknown as PublicationLean[],
-    (await Project.find({
-      status: { $in: ["ongoing", "completed"] },
-      featured: true,
-      isDeleted: { $ne: true },
-    })
-      .select("title summary status researchTheme image")
-      .sort({ updatedAt: -1 })
-      .limit(3)
-      .populate({
-        path: "researchTheme",
-        select: "name",
+        .select(
+          "title authors journal year doi publisherUrl type figure featuredAt",
+        )
+        .sort({ featuredAt: -1, updatedAt: -1 })
+        .limit(3)
+        .populate({
+          path: "figure",
+          select: "url altText",
+        })
+        .populate({
+          path: "authors.person",
+          select: "fullName",
+        })
+        .lean()
+        .exec()) as unknown as PublicationLean[],
+      (await Project.find({
+        status: { $in: ["ongoing", "completed"] },
+        featured: true,
+        isDeleted: { $ne: true },
       })
-      .populate({
-        path: "image",
-        select: "url altText",
+        .select("title summary status researchTheme image")
+        .sort({ updatedAt: -1 })
+        .limit(3)
+        .populate({
+          path: "researchTheme",
+          select: "name",
+        })
+        .populate({
+          path: "image",
+          select: "url altText",
+        })
+        .lean()
+        .exec()) as unknown as ProjectLean[],
+      (await ResearchTheme.find({})
+        .select("name slug description order backgroundImage")
+        .sort({ order: 1, name: 1 })
+        .populate({
+          path: "backgroundImage",
+          select: "url altText",
+        })
+        .lean()
+        .exec()) as unknown as HomepageResearchThemeLean[],
+      (await Person.find({
+        status: "current",
+        isDeleted: { $ne: true },
       })
-      .lean()
-      .exec()) as unknown as ProjectLean[],
-    (await ResearchTheme.find({})
-      .select("name slug description order backgroundImage")
-      .sort({ order: 1, name: 1 })
-      .populate({
-        path: "backgroundImage",
-        select: "url altText",
+        .select("fullName role status photo")
+        .sort({ order: 1 })
+        .populate({
+          path: "photo",
+          select: "url altText",
+        })
+        .lean()
+        .exec()) as unknown as PersonLean[],
+      (await Service.find({
+        status: "published",
       })
-      .lean()
-      .exec()) as unknown as HomepageResearchThemeLean[],
-    (await Person.find({
-      status: "current",
-      isDeleted: { $ne: true },
-    })
-      .select("fullName role status photo")
-      .sort({ order: 1 })
-      .populate({
-        path: "photo",
-        select: "url altText",
-      })
-      .lean()
-      .exec()) as unknown as PersonLean[],
-  ]);
+        .populate('image').lean()
+        .exec()) as unknown as HomeService[]
+    ]);
 
   const settingsByKey = new Map(
     settingsDocs.map((s) => [s.key, s] as const),
@@ -298,13 +318,13 @@ export async function getHomepageData(): Promise<{
 
     const authors: FeaturedAuthor[] = Array.isArray(p.authors)
       ? p.authors.map((a) => ({
-          person: a.person && typeof a.person === "object" && "fullName" in a.person
-            ? String((a.person as { _id: Types.ObjectId; fullName: string })._id)
-            : a.person
-              ? String(a.person)
-              : null,
-          name: a.name,
-        }))
+        person: a.person && typeof a.person === "object" && "fullName" in a.person
+          ? String((a.person as { _id: Types.ObjectId; fullName: string })._id)
+          : a.person
+            ? String(a.person)
+            : null,
+        name: a.name,
+      }))
       : [];
 
     return {
@@ -318,10 +338,10 @@ export async function getHomepageData(): Promise<{
       type: p.type,
       figure: p.figure
         ? {
-            id: String(p.figure._id),
-            url: p.figure.url,
-            altText: p.figure.altText ?? undefined,
-          }
+          id: String(p.figure._id),
+          url: p.figure.url,
+          altText: p.figure.altText ?? undefined,
+        }
         : null,
     };
   });
@@ -333,16 +353,16 @@ export async function getHomepageData(): Promise<{
       summary: proj.summary,
       researchThemeNames: Array.isArray(proj.researchTheme)
         ? proj.researchTheme
-            .map((t) => safeString(t.name))
-            .filter((name): name is string => Boolean(name))
+          .map((t) => safeString(t.name))
+          .filter((name): name is string => Boolean(name))
         : [],
       status: proj.status,
       image: proj.image
         ? {
-            id: String(proj.image._id),
-            url: proj.image.url,
-            altText: proj.image.altText ?? undefined,
-          }
+          id: String(proj.image._id),
+          url: proj.image.url,
+          altText: proj.image.altText ?? undefined,
+        }
         : null,
     };
   });
@@ -361,10 +381,10 @@ export async function getHomepageData(): Promise<{
         backgroundImage:
           backgroundImage && backgroundUrl
             ? {
-                id: String(backgroundImage._id),
-                url: backgroundUrl,
-                altText: backgroundImage.altText ?? undefined,
-              }
+              id: String(backgroundImage._id),
+              url: backgroundUrl,
+              altText: backgroundImage.altText ?? undefined,
+            }
             : null,
       };
     },
@@ -378,10 +398,10 @@ export async function getHomepageData(): Promise<{
       status: person.status,
       photo: person.photo
         ? {
-            id: String(person.photo._id),
-            url: person.photo.url,
-            altText: person.photo.altText ?? undefined,
-          }
+          id: String(person.photo._id),
+          url: person.photo.url,
+          altText: person.photo.altText ?? undefined,
+        }
         : null,
     };
   });
@@ -394,13 +414,39 @@ export async function getHomepageData(): Promise<{
       status: person.status,
       photo: person.photo
         ? {
-            id: String(person.photo._id),
-            url: person.photo.url,
-            altText: person.photo.altText ?? undefined,
-          }
+          id: String(person.photo._id),
+          url: person.photo.url,
+          altText: person.photo.altText ?? undefined,
+        }
         : null,
     };
   });
+
+  const mappedServices: HomeService[] = services.map((service) => {
+    const { title, description, overview, type, image, category, keyFeatures, keywords, slug } = service
+    return {
+      title, description, overview, type, image, category, keyFeatures, keywords, slug
+    }
+  })
+  //   return {
+  //       title: service.title,
+  //       description: service.description,
+  //       overview: service.overview,
+  //       keywords: string[];
+  //       type: ServiceType;
+  //       category: ServiceCategory;
+  //       image?: mongoose.Types.ObjectId;
+  //       keyFeatures: string[];
+  //       demoResult: IDemoResult[];
+  //       frequentlyAskedQuestions: IFaq[];
+  //       slug: string;
+  //       status: ServiceStatus;
+  //       isDeleted: boolean;
+  //       createdAt: Date;
+  //       updatedAt: Date;
+
+  //   }
+  // })
 
   return {
     settings: {
@@ -414,5 +460,6 @@ export async function getHomepageData(): Promise<{
     researchThemes,
     selectedPeople,
     allPeople,
+    mappedServices
   };
 }
