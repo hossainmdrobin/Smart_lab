@@ -5,7 +5,8 @@ import { Person, type IPerson } from "@/src/models/Person";
 import { ResearchTheme, type IResearchTheme } from "@/src/models/ResearchTheme";
 import { Setting, type ISetting } from "@/src/models/Setting";
 import type { Types } from "mongoose";
-import Service, { type IService } from "@/src/models/Service";
+import Service from "@/src/models/Service";
+import { ServiceCategory, ServiceType } from "./service-constants";
 
 export interface HomepageSettings {
   contactEmail: string | null;
@@ -14,6 +15,17 @@ export interface HomepageSettings {
   socialLinks: Array<{ label: string; href: string }>; // validated URLs only
 }
 
+export interface HomeService {
+  title: string;
+  description: string;
+  overview: string;
+  keywords: string[];
+  type: ServiceType;
+  category: ServiceCategory;
+  image: { url: string };
+  keyFeatures: string[];
+  slug: string;
+}
 export interface AllPerson {
   id: string;
   fullName: string;
@@ -132,7 +144,7 @@ export async function getHomepageData(): Promise<{
   researchThemes: HomepageResearchTheme[];
   selectedPeople: SelectedPerson[];
   allPeople: AllPerson[];
-  mappedServices: IService[];
+  mappedServices: HomeService[];
 }> {
   try {
     await dbConnect();
@@ -149,7 +161,7 @@ export async function getHomepageData(): Promise<{
       researchThemes: [],
       selectedPeople: [],
       allPeople: [],
-      mappedServices:[]
+      mappedServices: []
     };
   }
 
@@ -284,8 +296,8 @@ export async function getHomepageData(): Promise<{
       (await Service.find({
         status: "published",
       })
-      .populate('image').lean()
-        .exec()) as unknown as IService[]
+        .populate('image').lean()
+        .exec()) as unknown as HomeService[]
     ]);
 
   const settingsByKey = new Map(
@@ -410,7 +422,12 @@ export async function getHomepageData(): Promise<{
     };
   });
 
-  const mappedServices:IService[] = services
+  const mappedServices: HomeService[] = services.map((service) => {
+    const { title, description, overview, type, image, category, keyFeatures, keywords, slug } = service
+    return {
+      title, description, overview, type, image, category, keyFeatures, keywords, slug
+    }
+  })
   //   return {
   //       title: service.title,
   //       description: service.description,
@@ -427,7 +444,7 @@ export async function getHomepageData(): Promise<{
   //       isDeleted: boolean;
   //       createdAt: Date;
   //       updatedAt: Date;
-      
+
   //   }
   // })
 

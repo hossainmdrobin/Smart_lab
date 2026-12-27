@@ -6,12 +6,12 @@ import {
   SERVICE_CATEGORIES,
   type ServiceCategory,
 } from "@/src/lib/services/service-data";
-import { type IService } from "@/src/models/Service";
+// import { type IService } from "@/src/models/Service";
 import ServiceCard from "./ServiceCard";
 import { IoGrid } from "react-icons/io5";
-import { toLowerCase } from "zod/v4";
+import { HomeService } from "@/src/lib/services/homepage";
 
-export function ServicesSlider({ className, services }: { className?: string, services: IService[] }) {
+export function ServicesSlider({ className, services }: { className?: string, services: HomeService[] }) {
   const [activeCategory, setActiveCategory] = useState<ServiceCategory | "All">("All");
   const [activeIndex, setActiveIndex] = useState(0);
   const [width, setWidth] = useState<number | null>(null);
@@ -40,7 +40,7 @@ export function ServicesSlider({ className, services }: { className?: string, se
   );
 
   const slides = useMemo(() => {
-    const result: IService[][] = [];
+    const result: HomeService[][] = [];
     for (let i = 0; i < filtered.length; i += cardsPerSlide) {
       result.push(filtered.slice(i, i + cardsPerSlide));
     }
