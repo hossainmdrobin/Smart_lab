@@ -4,7 +4,6 @@ import Image from "next/image";
 import SiteHeader from "@/components/public/layout/SiteHeader";
 import SiteFooter from "@/components/public/layout/SiteFooter";
 import Card from "@/components/ui/Card";
-import { ServicesSlider } from "@/components/public/services/ServicesSlider";
 import { getServicesDirectoryData } from "@/src/lib/services/services";
 
 export const metadata: Metadata = {
@@ -43,7 +42,7 @@ export default async function ServicesPage({ searchParams }: PageProps) {
   const isEmpty = services.length === 0;
 
   const option = (value: string, label: string, selected: boolean) => (
-    <option key={value} value={value} selected={selected}>
+    <option key={value} defaultValue={value} selected={selected}>
       {label}
     </option>
   );
@@ -74,8 +73,6 @@ export default async function ServicesPage({ searchParams }: PageProps) {
             </div>
           </div>
         </header>
-
-        <ServicesSlider />
 
         <section aria-label="Filter services" className="mb-10">
           <form action="/services" method="GET" className="space-y-4">

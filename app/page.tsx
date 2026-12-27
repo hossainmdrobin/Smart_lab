@@ -22,7 +22,7 @@ export const metadata: Metadata = {
 
 export default async function Home() {
   const homepageData = await getHomepageData();
-  // console.log("Homepage Data",homepageData)
+  console.log("Homepage Data",homepageData)
 
   return (
     <div className="min-h-full bg-[#F5F8FA] text-[#1E293B]">
@@ -51,8 +51,7 @@ export default async function Home() {
         </div>
 
         <div id="services">
-          {/* <SelectedServicesCarousel /> */}
-          <ServicesSlider />
+          <ServicesSlider services={homepageData.mappedServices || []} />
         </div>
 
         {homepageData.featuredPublications.length > 0 ? (
@@ -68,12 +67,6 @@ export default async function Home() {
             <ProjectsSection projects={homepageData.featuredProjects} />
           </div>
         ) : null}
-
-        {/* {homepageData.selectedPeople.length > 0 ? (
-          <div id="people">
-            <PeopleSection people={homepageData.selectedPeople} />
-          </div>
-        ) : null} */}
 
         {homepageData.allPeople.length > 0 ? (
           <div id="people-slider">
