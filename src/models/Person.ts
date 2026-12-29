@@ -27,7 +27,6 @@ const PersonSchema = new Schema<IPerson>(
       type: String,
       required: [true, "Full name is required"],
       trim: true,
-      maxlength: [120, "Full name cannot exceed 120 characters"],
     },
     role: {
       type: String,
@@ -53,7 +52,6 @@ const PersonSchema = new Schema<IPerson>(
     bio: {
       type: String,
       trim: true,
-      maxlength: [2000, "Biography cannot exceed 2000 characters"],
     },
     researchInterests: [
       {
@@ -64,12 +62,10 @@ const PersonSchema = new Schema<IPerson>(
     focusArea: {
       type: String,
       trim: true,
-      maxlength: [300, "Focus Area cannot exceed 300 characters"],
     },
     education: {
       type: String,
       trim: true,
-      maxlength: [300, "Education cannot exceed 300 characters"],
     },
     email: {
       type: String,
@@ -85,17 +81,14 @@ const PersonSchema = new Schema<IPerson>(
     googleScholar: {
       type: String,
       trim: true,
-      match: [/^https?:\/\/.+/, "Google Scholar must be a valid URL"],
     },
     github: {
       type: String,
       trim: true,
-      match: [/^https?:\/\/.+/, "GitHub must be a valid URL"],
     },
     personalWebsite: {
       type: String,
       trim: true,
-      match: [/^https?:\/\/.+/, "Personal website must be a valid URL"],
     },
     socialLinks: {
       type: [
@@ -104,13 +97,11 @@ const PersonSchema = new Schema<IPerson>(
             type: String,
             required: true,
             trim: true,
-            maxlength: [60, "Social link name cannot exceed 60 characters"],
           },
           link: {
             type: String,
             required: true,
             trim: true,
-            match: [/^https?:\/\/.+/, "Social link must be a valid URL"],
           },
         },
       ],
