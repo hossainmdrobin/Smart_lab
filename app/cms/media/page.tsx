@@ -3,6 +3,8 @@
 export const dynamic = "force-dynamic";
 
 import { useState } from "react";
+import { useAppDispatch } from "@/src/lib/redux/hooks";
+import { pushFlash } from "@/src/lib/redux/slices/notificationsSlice";
 import {
   useGetMediaQuery,
   useCreateMediaMutation,
@@ -15,6 +17,8 @@ export default function CmsMediaPage() {
   const [createMedia] = useCreateMediaMutation();
   const [deleteMedia] = useDeleteMediaMutation();
 
+  const dispatch = useAppDispatch();
+
   const [form, setForm] = useState({
     filename: "",
     originalName: "",
@@ -23,13 +27,12 @@ export default function CmsMediaPage() {
     url: "",
     altText: "",
   });
-  const [errorMsg, setErrorMsg] = useState("");
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    setErrorMsg("");
     try {
       await createMedia(form).unwrap();
+      dispatch(pushFlash({ message: "Media asset added", type: "success" }));
       setForm({
         filename: "",
         originalName: "",
@@ -40,7 +43,7 @@ export default function CmsMediaPage() {
       });
     } catch (err: unknown) {
       const errMsg = (err as { data?: { error?: { message?: string } } })?.data?.error?.message || "Failed to add media record";
-      setErrorMsg(errMsg);
+      dispatch(pushFlash({ message: errMsg, type: "error" }));
     }
   }
 
@@ -48,16 +51,16 @@ export default function CmsMediaPage() {
     if (!confirm("Delete media?")) return;
     try {
       await deleteMedia(id).unwrap();
+      dispatch(pushFlash({ message: "Media deleted", type: "success" }));
     } catch (err: unknown) {
       const errMsg = (err as { data?: { error?: { message?: string } } })?.data?.error?.message || "Failed";
-      alert(errMsg);
+      dispatch(pushFlash({ message: errMsg, type: "error" }));
     }
   }
 
   return (
     <div className="flex flex-col gap-6">
       <h1 className="text-2xl font-bold text-[#10243A]">Media Library</h1>
-      {errorMsg && <div className="rounded bg-red-50 p-3 text-sm text-red-700">{errorMsg}</div>}
 
       <Card className="p-5">
         <h2 className="text-lg font-semibold text-[#10243A] mb-4">Add Media Asset (External URL Reference)</h2>

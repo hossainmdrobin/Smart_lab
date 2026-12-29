@@ -3,6 +3,8 @@
 export const dynamic = "force-dynamic";
 
 import { useState } from "react";
+import { useAppDispatch } from "@/src/lib/redux/hooks";
+import { pushFlash } from "@/src/lib/redux/slices/notificationsSlice";
 import {
   useGetResearchThemesQuery,
   useCreateResearchThemeMutation,
@@ -34,10 +36,11 @@ export default function CmsResearchThemesPage() {
   const [updateTheme] = useUpdateResearchThemeMutation();
   const [deleteTheme] = useDeleteResearchThemeMutation();
 
+  const dispatch = useAppDispatch();
+
   const [isEditing, setIsEditing] = useState<string | null>(null);
   const [form, setForm] = useState({ ...EMPTY_FORM });
   const [backgroundImageUrl, setBackgroundImageUrl] = useState<string | null>(null);
-  const [errorMsg, setErrorMsg] = useState("");
 
   const selectedMedia = mediaList.find(
     (media) => String(media._id) === form.backgroundImage,
@@ -49,7 +52,6 @@ export default function CmsResearchThemesPage() {
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    setErrorMsg("");
     try {
       const payload = {
         ...form,
@@ -58,14 +60,16 @@ export default function CmsResearchThemesPage() {
       if (isEditing) {
         await updateTheme({ id: isEditing, data: payload }).unwrap();
         setIsEditing(null);
+        dispatch(pushFlash({ message: "Research theme updated", type: "success" }));
       } else {
         await createTheme(payload).unwrap();
+        dispatch(pushFlash({ message: "Research theme created", type: "success" }));
       }
       setForm({ ...EMPTY_FORM });
       setBackgroundImageUrl(null);
     } catch (err: unknown) {
       const errMsg = (err as { data?: { error?: { message?: string } } })?.data?.error?.message || "Failed to save research theme";
-      setErrorMsg(errMsg);
+      dispatch(pushFlash({ message: errMsg, type: "error" }));
     }
   }
 
@@ -108,7 +112,7 @@ export default function CmsResearchThemesPage() {
       await deleteTheme(id).unwrap();
     } catch (err: unknown) {
       const errMsg = (err as { data?: { error?: { message?: string } } })?.data?.error?.message || "Failed to delete";
-      alert(errMsg);
+      dispatch(pushFlash({ message: errMsg, type: "error" }));
     }
   }
 
@@ -117,8 +121,6 @@ export default function CmsResearchThemesPage() {
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-bold text-[#10243A]">Research Themes Management</h1>
       </div>
-
-      {errorMsg && <div className="rounded-md bg-red-50 p-3 text-sm text-red-700">{errorMsg}</div>}
 
       <Card className="p-5">
         <h2 className="text-lg font-semibold text-[#10243A] mb-4">

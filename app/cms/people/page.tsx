@@ -3,6 +3,8 @@
 export const dynamic = "force-dynamic";
 
 import { useState } from "react";
+import { useAppDispatch } from "@/src/lib/redux/hooks";
+import { pushFlash } from "@/src/lib/redux/slices/notificationsSlice";
 import {
   useGetPeopleQuery,
   useCreatePersonMutation,
@@ -18,6 +20,8 @@ export default function CmsPeoplePage() {
   const [createPerson] = useCreatePersonMutation();
   const [updatePerson] = useUpdatePersonMutation();
   const [deletePerson] = useDeletePersonMutation();
+
+  const dispatch = useAppDispatch();
 
   const [isEditing, setIsEditing] = useState<string | null>(null);
   const [form, setForm] = useState({
@@ -38,11 +42,9 @@ export default function CmsPeoplePage() {
     cv: "",
   });
   const [photoUrl, setPhotoUrl] = useState<string | null>(null);
-  const [errorMsg, setErrorMsg] = useState("");
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    setErrorMsg("");
     try {
       const payload = {
         ...form,
@@ -53,8 +55,10 @@ export default function CmsPeoplePage() {
       if (isEditing) {
         await updatePerson({ id: isEditing, data: payload }).unwrap();
         setIsEditing(null);
+        dispatch(pushFlash({ message: "Person updated", type: "success" }));
       } else {
         await createPerson(payload).unwrap();
+        dispatch(pushFlash({ message: "Person created", type: "success" }));
       }
                   setForm({
                     fullName: "",
@@ -76,7 +80,7 @@ export default function CmsPeoplePage() {
       setPhotoUrl(null);
     } catch (err: unknown) {
       const errMsg = (err as { data?: { error?: { message?: string } } })?.data?.error?.message || "Failed to save person";
-      setErrorMsg(errMsg);
+      dispatch(pushFlash({ message: errMsg, type: "error" }));
     }
   }
 
@@ -138,15 +142,13 @@ export default function CmsPeoplePage() {
       await deletePerson(id).unwrap();
     } catch (err: unknown) {
       const errMsg = (err as { data?: { error?: { message?: string } } })?.data?.error?.message || "Failed to delete";
-      alert(errMsg);
+      dispatch(pushFlash({ message: errMsg, type: "error" }));
     }
   }
 
   return (
     <div className="flex flex-col gap-6">
       <h1 className="text-2xl font-bold text-[#10243A]">People / Team Management</h1>
-
-      {errorMsg && <div className="rounded-md bg-red-50 p-3 text-sm text-red-700">{errorMsg}</div>}
 
       <Card className="p-5">
         <h2 className="text-lg font-semibold text-[#10243A] mb-4">

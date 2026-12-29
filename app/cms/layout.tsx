@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 
 import CmsSidebarWrapper from "@/components/cms/CmsSidebarWrapper";
 import CmsHeaderToggle from "@/components/cms/CmsHeaderToggle";
+import FlashToast from "@/components/cms/FlashToast";
 import StoreProvider from "@/src/lib/redux/StoreProvider";
 
 export default function CmsLayout({
@@ -33,6 +34,7 @@ export default function CmsLayout({
           <CmsSidebarWrapper />
           <main id="cms-main" className="flex-1 min-w-0 overflow-y-auto overflow-x-auto md:px-4 py-8 sm:px-6 lg:px-10">
             {children}
+            <FlashToast />
             {/* <div className=" bg-gray-400">{children}</div> */}
           </main>
         </div>

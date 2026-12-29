@@ -3,6 +3,8 @@
 export const dynamic = "force-dynamic";
 
 import { useState } from "react";
+import { useAppDispatch } from "@/src/lib/redux/hooks";
+import { pushFlash } from "@/src/lib/redux/slices/notificationsSlice";
 import {
   useGetUsersQuery,
   useCreateUserMutation,
@@ -17,6 +19,8 @@ export default function CmsUsersPage() {
   const [updateUser] = useUpdateUserMutation();
   const [deleteUser] = useDeleteUserMutation();
 
+  const dispatch = useAppDispatch();
+
   const [isEditing, setIsEditing] = useState<string | null>(null);
   const [form, setForm] = useState({
     name: "",
@@ -25,24 +29,24 @@ export default function CmsUsersPage() {
     role: "editor",
     isActive: true,
   });
-  const [errorMsg, setErrorMsg] = useState("");
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    setErrorMsg("");
     try {
       if (isEditing) {
         const payload: Record<string, unknown> = { name: form.name, email: form.email, role: form.role, isActive: form.isActive };
         if (form.password) payload.password = form.password;
         await updateUser({ id: isEditing, data: payload }).unwrap();
         setIsEditing(null);
+        dispatch(pushFlash({ message: "User updated", type: "success" }));
       } else {
         await createUser(form).unwrap();
+        dispatch(pushFlash({ message: "User created", type: "success" }));
       }
       setForm({ name: "", email: "", password: "", role: "editor", isActive: true });
     } catch (err: unknown) {
       const errMsg = (err as { data?: { error?: { message?: string } } })?.data?.error?.message || "Failed to save user";
-      setErrorMsg(errMsg);
+      dispatch(pushFlash({ message: errMsg, type: "error" }));
     }
   }
 
@@ -63,14 +67,13 @@ export default function CmsUsersPage() {
       await deleteUser(id).unwrap();
     } catch (err: unknown) {
       const errMsg = (err as { data?: { error?: { message?: string } } })?.data?.error?.message || "Failed";
-      alert(errMsg);
+      dispatch(pushFlash({ message: errMsg, type: "error" }));
     }
   }
 
   return (
     <div className="flex flex-col gap-6">
       <h1 className="text-2xl font-bold text-[#10243A]">Users Management (Admin Only)</h1>
-      {errorMsg && <div className="rounded bg-red-50 p-3 text-sm text-red-700">{errorMsg}</div>}
       {error && <div className="rounded bg-red-50 p-3 text-sm text-red-700">Access denied or failed to load users. Admin role required.</div>}
 
       <Card className="p-5">

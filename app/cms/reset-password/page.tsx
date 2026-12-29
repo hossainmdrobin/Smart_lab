@@ -3,6 +3,8 @@
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 
+import { useAppDispatch } from "@/src/lib/redux/hooks";
+import { pushFlash } from "@/src/lib/redux/slices/notificationsSlice";
 import Button from "@/components/ui/Button";
 import Card from "@/components/ui/Card";
 import Input from "@/components/ui/Input";
@@ -16,12 +18,11 @@ type ApiErrorPayload = {
 
 export default function CmsResetPasswordPage() {
   const router = useRouter();
+  const dispatch = useAppDispatch();
   const [email, setEmail] = useState("");
   const [otp, setOtp] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [submitting, setSubmitting] = useState(false);
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  const [successMessage, setSuccessMessage] = useState<string | null>(null);
 
   const canSubmit = useMemo(() => {
     return (
@@ -36,8 +37,6 @@ export default function CmsResetPasswordPage() {
     e.preventDefault();
     if (!canSubmit) return;
     setSubmitting(true);
-    setErrorMessage(null);
-    setSuccessMessage(null);
 
     try {
       const res = await fetch("/api/auth/reset-password", {
@@ -53,12 +52,14 @@ export default function CmsResetPasswordPage() {
         | ApiErrorPayload
         | undefined;
       if (!res.ok) {
-        setErrorMessage(payload?.error?.message ?? "Reset failed");
+        dispatch(pushFlash({ message: payload?.error?.message ?? "Reset failed", type: "error" }));
         return;
       }
 
-      setSuccessMessage("Password updated. You can now sign in.");
+      dispatch(pushFlash({ message: "Password updated. You can now sign in.", type: "success" }));
       router.push("/cms/login");
+    } catch {
+      dispatch(pushFlash({ message: "Reset failed", type: "error" }));
     } finally {
       setSubmitting(false);
     }
@@ -122,24 +123,6 @@ export default function CmsResetPasswordPage() {
               disabled={submitting}
             />
           </div>
-
-          {errorMessage ? (
-            <div
-              className="rounded-md border border-[#DC2626] bg-[#FEF2F2] px-3 py-2 text-sm text-[#991B1B]"
-              role="alert"
-            >
-              {errorMessage}
-            </div>
-          ) : null}
-
-          {successMessage ? (
-            <div
-              className="rounded-md border border-[#0E7C7B] bg-[#ECFEFF] px-3 py-2 text-sm text-[#115E59]"
-              role="status"
-            >
-              {successMessage}
-            </div>
-          ) : null}
 
           <Button
             type="submit"

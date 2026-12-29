@@ -11,10 +11,12 @@ import { settingsApi } from "@/src/lib/services/rtk/settingsApi";
 import { mediaApi } from "@/src/lib/services/rtk/mediaApi";
 import { contactApi } from "@/src/lib/services/rtk/contactApi";
 import uiReducer from "@/src/lib/redux/slices/uiSlice";
+import notificationsReducer from "@/src/lib/redux/slices/notificationsSlice";
 
 export const store = configureStore({
   reducer: {
     ui: uiReducer,
+    notifications: notificationsReducer,
     [peopleApi.reducerPath]: peopleApi.reducer,
     [publicationsApi.reducerPath]: publicationsApi.reducer,
     [projectsApi.reducerPath]: projectsApi.reducer,
