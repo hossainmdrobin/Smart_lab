@@ -71,12 +71,10 @@ const PersonSchema = new Schema<IPerson>(
       type: String,
       trim: true,
       lowercase: true,
-      match: [/^\S+@\S+\.\S+$/, "Please enter a valid email address"],
     },
     orcid: {
       type: String,
       trim: true,
-      maxlength: [100, "ORCID cannot exceed 100 characters"],
     },
     googleScholar: {
       type: String,

@@ -22,12 +22,10 @@ const OpportunitySchema = new Schema<IOpportunity>(
     },
     description: {
       type: String,
-      required: [true, "Description is required"],
       trim: true,
     },
     eligibility: {
       type: String,
-      required: [true, "Eligibility is required"],
       trim: true,
     },
     expectedSkills: {
@@ -36,12 +34,10 @@ const OpportunitySchema = new Schema<IOpportunity>(
     },
     location: {
       type: String,
-      required: [true, "Location is required"],
       trim: true,
     },
     applicationInstructions: {
       type: String,
-      required: [true, "Application instructions are required"],
       trim: true,
     },
     deadline: {

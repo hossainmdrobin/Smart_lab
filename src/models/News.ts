@@ -21,7 +21,6 @@ const NewsSchema = new Schema<INews>(
     },
     summary: {
       type: String,
-      required: [true, "Summary is required"],
       trim: true,
     },
     content: {
@@ -30,7 +29,6 @@ const NewsSchema = new Schema<INews>(
     },
     publishedAt: {
       type: Date,
-      required: [true, "Published date is required"],
       index: true,
     },
     featured: {
@@ -44,7 +42,6 @@ const NewsSchema = new Schema<INews>(
     },
     status: {
       type: String,
-      required: [true, "Status is required"],
       enum: ["draft", "published", "archived"],
       index: true,
     },

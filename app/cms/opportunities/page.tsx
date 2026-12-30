@@ -3,6 +3,8 @@
 export const dynamic = "force-dynamic";
 
 import { useState } from "react";
+import { useAppDispatch } from "@/src/lib/redux/hooks";
+import { pushFlash } from "@/src/lib/redux/slices/notificationsSlice";
 import {
   useGetOpportunitiesQuery,
   useCreateOpportunityMutation,
@@ -17,6 +19,8 @@ export default function CmsOpportunitiesPage() {
   const [updateOpp] = useUpdateOpportunityMutation();
   const [deleteOpp] = useDeleteOpportunityMutation();
 
+  const dispatch = useAppDispatch();
+
   const [isEditing, setIsEditing] = useState<string | null>(null);
   const [form, setForm] = useState({
     title: "",
@@ -27,22 +31,22 @@ export default function CmsOpportunitiesPage() {
     status: "open",
     deadline: "",
   });
-  const [errorMsg, setErrorMsg] = useState("");
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    setErrorMsg("");
     try {
       if (isEditing) {
         await updateOpp({ id: isEditing, data: form }).unwrap();
         setIsEditing(null);
+        dispatch(pushFlash({ message: "Opportunity updated", type: "success" }));
       } else {
         await createOpp(form).unwrap();
+        dispatch(pushFlash({ message: "Opportunity created", type: "success" }));
       }
       setForm({ title: "", description: "", eligibility: "", location: "Dhaka, Bangladesh", applicationInstructions: "", status: "open", deadline: "" });
     } catch (err: unknown) {
       const errMsg = (err as { data?: { error?: { message?: string } } })?.data?.error?.message || "Failed";
-      setErrorMsg(errMsg);
+      dispatch(pushFlash({ message: errMsg, type: "error" }));
     }
   }
 
@@ -66,14 +70,13 @@ export default function CmsOpportunitiesPage() {
       await deleteOpp(id).unwrap();
     } catch (err: unknown) {
       const errMsg = (err as { data?: { error?: { message?: string } } })?.data?.error?.message || "Failed";
-      alert(errMsg);
+      dispatch(pushFlash({ message: errMsg, type: "error" }));
     }
   }
 
   return (
     <div className="flex flex-col gap-6">
       <h1 className="text-2xl font-bold text-[#10243A]">Opportunities Management</h1>
-      {errorMsg && <div className="rounded bg-red-50 p-3 text-sm text-red-700">{errorMsg}</div>}
 
       <Card className="p-5">
         <h2 className="text-lg font-semibold text-[#10243A] mb-4">

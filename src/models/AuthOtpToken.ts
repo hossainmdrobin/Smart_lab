@@ -21,7 +21,6 @@ const AuthOtpTokenSchema = new Schema<IAuthOtpToken>(
     },
     purpose: {
       type: String,
-      required: [true, "Purpose is required"],
       enum: ["email_verification", "password_reset"],
       index: true,
     },
@@ -31,7 +30,6 @@ const AuthOtpTokenSchema = new Schema<IAuthOtpToken>(
     },
     expiresAt: {
       type: Date,
-      required: [true, "expiresAt is required"],
       index: true,
     },
     usedAt: {

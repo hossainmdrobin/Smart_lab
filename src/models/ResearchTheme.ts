@@ -15,7 +15,6 @@ const ResearchThemeSchema = new Schema<IResearchTheme>(
       type: String,
       required: [true, "Name is required"],
       trim: true,
-      maxlength: [120, "Name cannot exceed 120 characters"],
     },
     slug: {
       type: String,
@@ -24,15 +23,10 @@ const ResearchThemeSchema = new Schema<IResearchTheme>(
       lowercase: true,
       trim: true,
       index: true,
-      match: [
-        /^[a-z0-9]+(?:-[a-z0-9]+)*$/,
-        "Slug must be URL-friendly (lowercase, letters, numbers, hyphens)",
-      ],
     },
     description: {
       type: String,
       trim: true,
-      maxlength: [500, "Description cannot exceed 500 characters"],
     },
     featured: {
       type: Boolean,

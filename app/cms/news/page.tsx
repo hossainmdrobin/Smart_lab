@@ -3,6 +3,8 @@
 export const dynamic = "force-dynamic";
 
 import { useState } from "react";
+import { useAppDispatch } from "@/src/lib/redux/hooks";
+import { pushFlash } from "@/src/lib/redux/slices/notificationsSlice";
 import {
   useGetNewsQuery,
   useCreateNewsMutation,
@@ -17,6 +19,8 @@ export default function CmsNewsPage() {
   const [updateNews] = useUpdateNewsMutation();
   const [deleteNews] = useDeleteNewsMutation();
 
+  const dispatch = useAppDispatch();
+
   const [isEditing, setIsEditing] = useState<string | null>(null);
   const [form, setForm] = useState({
     title: "",
@@ -26,22 +30,22 @@ export default function CmsNewsPage() {
     status: "published",
     featured: false,
   });
-  const [errorMsg, setErrorMsg] = useState("");
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    setErrorMsg("");
     try {
       if (isEditing) {
         await updateNews({ id: isEditing, data: form }).unwrap();
         setIsEditing(null);
+        dispatch(pushFlash({ message: "News article updated", type: "success" }));
       } else {
         await createNews(form).unwrap();
+        dispatch(pushFlash({ message: "News article created", type: "success" }));
       }
       setForm({ title: "", summary: "", content: "", publishedAt: new Date().toISOString().substring(0, 10), status: "published", featured: false });
     } catch (err: unknown) {
       const errMsg = (err as { data?: { error?: { message?: string } } })?.data?.error?.message || "Failed";
-      setErrorMsg(errMsg);
+      dispatch(pushFlash({ message: errMsg, type: "error" }));
     }
   }
 
@@ -64,14 +68,13 @@ export default function CmsNewsPage() {
       await deleteNews(id).unwrap();
     } catch (err: unknown) {
       const errMsg = (err as { data?: { error?: { message?: string } } })?.data?.error?.message || "Failed";
-      alert(errMsg);
+      dispatch(pushFlash({ message: errMsg, type: "error" }));
     }
   }
 
   return (
     <div className="flex flex-col gap-6">
       <h1 className="text-2xl font-bold text-[#10243A]">News & Updates Management</h1>
-      {errorMsg && <div className="rounded bg-red-50 p-3 text-sm text-red-700">{errorMsg}</div>}
 
       <Card className="p-5">
         <h2 className="text-lg font-semibold text-[#10243A] mb-4">

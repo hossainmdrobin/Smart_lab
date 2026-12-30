@@ -11,24 +11,20 @@ const SettingSchema = new Schema<ISetting>(
   {
     key: {
       type: String,
-      required: [true, "Key is required"],
       unique: true,
       trim: true,
       index: true,
     },
     value: {
       type: Schema.Types.Mixed,
-      required: [true, "Value is required"],
     },
     type: {
       type: String,
-      required: [true, "Type is required"],
       enum: ["string", "boolean", "number"],
     },
     updatedBy: {
       type: Schema.Types.ObjectId,
       ref: "User",
-      required: [true, "updatedBy is required"],
     },
   },
   { timestamps: true },

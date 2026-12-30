@@ -3,6 +3,8 @@
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 
+import { useAppDispatch } from "@/src/lib/redux/hooks";
+import { pushFlash } from "@/src/lib/redux/slices/notificationsSlice";
 import Button from "@/components/ui/Button";
 import Card from "@/components/ui/Card";
 import Input from "@/components/ui/Input";
@@ -19,10 +21,9 @@ type ApiErrorPayload = {
 
 export default function CmsForgotPasswordPage() {
   const router = useRouter();
+  const dispatch = useAppDispatch();
   const [email, setEmail] = useState("");
   const [submitting, setSubmitting] = useState(false);
-  const [message, setMessage] = useState<string | null>(null);
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   const canSubmit = useMemo(() => {
     return email.trim().length > 0 && !submitting;
@@ -32,8 +33,6 @@ export default function CmsForgotPasswordPage() {
     e.preventDefault();
     if (!canSubmit) return;
     setSubmitting(true);
-    setMessage(null);
-    setErrorMessage(null);
 
     try {
       const res = await fetch("/api/auth/forgot-password", {
@@ -48,11 +47,13 @@ export default function CmsForgotPasswordPage() {
       const payload = (await res.json().catch(() => undefined)) as ApiErrorPayload | undefined;
 
       if (!res.ok) {
-        setErrorMessage(payload?.error?.message ?? "Request failed");
+        dispatch(pushFlash({ message: payload?.error?.message ?? "Request failed", type: "error" }));
         return;
       }
 
-      setMessage(payload?.data?.message ?? "Request successful.");
+      dispatch(pushFlash({ message: payload?.data?.message ?? "Request successful.", type: "success" }));
+    } catch {
+      dispatch(pushFlash({ message: "Request failed", type: "error" }));
     } finally {
       setSubmitting(false);
     }
@@ -84,24 +85,6 @@ export default function CmsForgotPasswordPage() {
               disabled={submitting}
             />
           </div>
-
-          {errorMessage ? (
-            <div
-              className="rounded-md border border-[#DC2626] bg-[#FEF2F2] px-3 py-2 text-sm text-[#991B1B]"
-              role="alert"
-            >
-              {errorMessage}
-            </div>
-          ) : null}
-
-          {message ? (
-            <div
-              className="rounded-md border border-[#0E7C7B] bg-[#ECFEFF] px-3 py-2 text-sm text-[#115E59]"
-              role="status"
-            >
-              {message}
-            </div>
-          ) : null}
 
           <Button type="submit" variant="primary" disabled={!canSubmit} ariaLabel="Send code">
             {submitting ? "Sending..." : "Send code"}

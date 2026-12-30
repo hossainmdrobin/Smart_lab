@@ -102,7 +102,6 @@ const PublicationSchema = new Schema<IPublication>(
     },
     type: {
       type: String,
-      required: [true, "Type is required"],
       enum: ["journal-article", "review", "preprint", "other"],
       index: true,
     },
@@ -140,12 +139,10 @@ const PublicationSchema = new Schema<IPublication>(
     repositoryUrl: {
       type: String,
       trim: true,
-      match: [/^https?:\/\/.+/, "Repository URL must be a valid URL"],
     },
     datasetUrl: {
       type: String,
       trim: true,
-      match: [/^https?:\/\/.+/, "Dataset URL must be a valid URL"],
     },
     featured: {
       type: Boolean,

@@ -3,6 +3,8 @@
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 
+import { useAppDispatch } from "@/src/lib/redux/hooks";
+import { pushFlash } from "@/src/lib/redux/slices/notificationsSlice";
 import Button from "@/components/ui/Button";
 import Card from "@/components/ui/Card";
 import Input from "@/components/ui/Input";
@@ -16,10 +18,10 @@ type LoginErrorPayload = {
 
 export default function CmsLoginPage() {
   const router = useRouter();
+  const dispatch = useAppDispatch();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [submitting, setSubmitting] = useState(false);
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   const canSubmit = useMemo(() => {
     return email.trim().length > 0 && password.length > 0 && !submitting;
@@ -29,7 +31,6 @@ export default function CmsLoginPage() {
     e.preventDefault();
     if (!canSubmit) return;
     setSubmitting(true);
-    setErrorMessage(null);
     try {
       const res = await fetch("/api/auth/login", {
         method: "POST",
@@ -45,11 +46,13 @@ export default function CmsLoginPage() {
         | undefined;
 
       if (!res.ok) {
-        setErrorMessage(payload?.error?.message ?? "Login failed");
+        dispatch(pushFlash({ message: payload?.error?.message ?? "Login failed", type: "error" }));
         return;
       }
 
       router.push("/cms/dashboard");
+    } catch {
+      dispatch(pushFlash({ message: "Login failed", type: "error" }));
     } finally {
       setSubmitting(false);
     }
@@ -97,15 +100,6 @@ export default function CmsLoginPage() {
               disabled={submitting}
             />
           </div>
-
-          {errorMessage ? (
-            <div
-              className="rounded-md border border-[#DC2626] bg-[#FEF2F2] px-3 py-2 text-sm text-[#991B1B]"
-              role="alert"
-            >
-              {errorMessage}
-            </div>
-          ) : null}
 
           <Button type="submit" variant="primary" disabled={!canSubmit} ariaLabel="Login">
             {submitting ? "Signing in..." : "Sign in"}

@@ -3,6 +3,8 @@
 export const dynamic = "force-dynamic";
 
 import { useState } from "react";
+import { useAppDispatch } from "@/src/lib/redux/hooks";
+import { pushFlash } from "@/src/lib/redux/slices/notificationsSlice";
 import {
   useGetContactInquiriesQuery,
   useUpdateContactInquiryMutation,
@@ -15,40 +17,40 @@ export default function CmsInquiriesPage() {
   const [updateInquiry] = useUpdateContactInquiryMutation();
   const [deleteInquiry] = useDeleteContactInquiryMutation();
 
+  const dispatch = useAppDispatch();
+
   const [selectedInquiry, setSelectedInquiry] = useState<Record<string, unknown> | null>(null);
-  const [errorMsg, setErrorMsg] = useState("");
 
   async function handleToggleRead(id: string, currentStatus: boolean) {
-    setErrorMsg("");
     try {
       await updateInquiry({ id, data: { isRead: !currentStatus } }).unwrap();
+      dispatch(pushFlash({ message: "Inquiry status updated", type: "success" }));
       if (selectedInquiry && selectedInquiry._id === id) {
         setSelectedInquiry({ ...selectedInquiry, isRead: !currentStatus });
       }
     } catch (err: unknown) {
       const errMsg = (err as { data?: { error?: { message?: string } } })?.data?.error?.message || "Failed to update status";
-      setErrorMsg(errMsg);
+      dispatch(pushFlash({ message: errMsg, type: "error" }));
     }
   }
 
   async function handleDelete(id: string) {
     if (!confirm("Are you sure you want to delete this contact inquiry?")) return;
-    setErrorMsg("");
     try {
       await deleteInquiry(id).unwrap();
+      dispatch(pushFlash({ message: "Inquiry deleted", type: "success" }));
       if (selectedInquiry && selectedInquiry._id === id) {
         setSelectedInquiry(null);
       }
     } catch (err: unknown) {
       const errMsg = (err as { data?: { error?: { message?: string } } })?.data?.error?.message || "Failed to delete inquiry";
-      setErrorMsg(errMsg);
+      dispatch(pushFlash({ message: errMsg, type: "error" }));
     }
   }
 
   return (
     <div className="flex flex-col gap-4 sm:gap-6">
       <h1 className="text-xl sm:text-2xl font-bold text-[#10243A]">Contact Inquiries</h1>
-      {errorMsg && <div className="rounded bg-red-50 p-3 text-xs sm:text-sm text-red-700">{errorMsg}</div>}
 
       <div className="grid gap-4 sm:gap-6 lg:grid-cols-3">
         <div className="lg:col-span-2">
