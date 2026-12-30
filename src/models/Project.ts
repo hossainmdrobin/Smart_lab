@@ -24,24 +24,20 @@ const ProjectSchema = new Schema<IProject>(
       type: String,
       required: [true, "Title is required"],
       trim: true,
-      maxlength: [300, "Title cannot exceed 300 characters"],
     },
     summary: {
       type: String,
-      required: [true, "Summary is required"],
       trim: true,
     },
     researchTheme: [
       {
         type: Schema.Types.ObjectId,
         ref: "ResearchTheme",
-        required: true,
         index: true,
       },
     ],
     status: {
       type: String,
-      required: [true, "Status is required"],
       enum: ["ongoing", "completed", "draft"],
       index: true,
     },
@@ -64,12 +60,10 @@ const ProjectSchema = new Schema<IProject>(
     codeUrl: {
       type: String,
       trim: true,
-      match: [/^https?:\/\/.+/, "Code URL must be a valid URL"],
     },
     datasetUrl: {
       type: String,
       trim: true,
-      match: [/^https?:\/\/.+/, "Dataset URL must be a valid URL"],
     },
     fundingAcknowledgment: {
       type: String,

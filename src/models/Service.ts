@@ -88,24 +88,20 @@ const demoResultItemSchema = new Schema<IDemoResult>({
   media: {
     type: Schema.Types.ObjectId,
     ref: "Media",
-    required: [true, "Media is required for each demo result"],
   },
   url: {
     type: String,
     trim: true,
-    match: [/^https?:\/\/.+/, "URL must be a valid URL"],
   },
   altText: {
     type: String,
     trim: true,
-    maxlength: [250, "Alt text cannot exceed 250 characters"],
   },
   description: {
     type: String,
     required: [true, "Description is required"],
     trim: true,
     minlength: [1, "Description cannot be empty"],
-    maxlength: [MAX_DEMO_RESULT_DESCRIPTION_LENGTH, "Description cannot exceed 500 characters"],
   },
 }, { _id: true });
 
@@ -115,26 +111,19 @@ const ServiceSchema = new Schema<IService>(
       type: String,
       required: [true, "Title is required"],
       trim: true,
-      minlength: [1, "Title cannot be empty"],
-      maxlength: [200, "Title cannot exceed 200 characters"],
     },
     description: {
       type: String,
-      required: [true, "Description is required"],
       trim: true,
       minlength: [1, "Description cannot be empty"],
-      maxlength: [500, "Description cannot exceed 500 characters"],
     },
     overview: {
       type: String,
-      required: [true, "Overview is required"],
       trim: true,
       minlength: [1, "Overview cannot be empty"],
-      maxlength: [5000, "Overview cannot exceed 5000 characters"],
     },
     keywords: {
       type: [String],
-      required: [true, "Keywords are required"],
       validate: {
         validator: validateKeywords,
         message: "Keywords must be 1-20 items, each 1-60 characters, trimmed, and case-insensitively unique",
@@ -142,23 +131,19 @@ const ServiceSchema = new Schema<IService>(
     },
     type: {
       type: String,
-      required: [true, "Type is required"],
       enum: {
         values: ["General", "Clinical"],
         message: "Type must be either General or Clinical",
       },
       trim: true,
-      maxlength: [120, "Type cannot exceed 120 characters"],
     },
     category: {
       type: String,
-      required: [true, "Category is required"],
       enum: {
         values: ["Proteomics", "Genomics", "Metagenomics", "Transcriptions", "Immunoinformatics", "ML and AI"],
         message: "Invalid service category",
       },
       trim: true,
-      maxlength: [120, "Category cannot exceed 120 characters"],
       index: true,
     },
     image: {
@@ -167,7 +152,6 @@ const ServiceSchema = new Schema<IService>(
     },
     keyFeatures: {
       type: [String],
-      required: [true, "Key features are required"],
       validate: {
         validator: validateKeyFeatures,
         message: "Key features must be 1-30 items, each 1-300 characters, trimmed",
@@ -175,7 +159,6 @@ const ServiceSchema = new Schema<IService>(
     },
     demoResult: {
       type: [demoResultItemSchema],
-      required: [true, "At least one demo result is required"],
       validate: {
         validator: validateDemoResults,
         message: `Demo results must be between 1 and ${MAX_DEMO_RESULTS} items`,
@@ -185,36 +168,26 @@ const ServiceSchema = new Schema<IService>(
       {
         question: {
           type: String,
-          required: [true, "Question is required"],
           trim: true,
           minlength: [1, "Question cannot be empty"],
-          maxlength: [300, "Question cannot exceed 300 characters"],
         },
         answer: {
           type: String,
-          required: [true, "Answer is required"],
           trim: true,
           minlength: [1, "Answer cannot be empty"],
-          maxlength: [4000, "Answer cannot exceed 4000 characters"],
         },
       },
     ],
     slug: {
       type: String,
-      required: [true, "Slug is required"],
       unique: true,
       lowercase: true,
       trim: true,
-      maxlength: [200, "Slug cannot exceed 200 characters"],
       index: true,
-      match: [
-        /^[a-z0-9]+(?:-[a-z0-9]+)*$/,
-        "Slug must be URL-friendly (lowercase letters, numbers, and hyphens)",
-      ],
+      
     },
     status: {
       type: String,
-      required: [true, "Status is required"],
       enum: ["draft", "published", "archived"],
       default: "draft",
       index: true,

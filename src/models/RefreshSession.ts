@@ -12,16 +12,13 @@ const RefreshSessionSchema = new Schema<IRefreshSession>(
     userId: {
       type: Schema.Types.ObjectId,
       ref: "User",
-      required: [true, "userId is required"],
       index: true,
     },
     tokenHash: {
       type: String,
-      required: [true, "tokenHash is required"],
     },
     expiresAt: {
       type: Date,
-      required: [true, "expiresAt is required"],
       index: true,
     },
     revokedAt: {
